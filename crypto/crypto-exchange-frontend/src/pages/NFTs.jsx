@@ -1,136 +1,274 @@
 import React, { useState } from 'react';
 import { formatPrice } from '../utils/formatters';
+import { useNotifications } from '../context/NotificationContext';
 import '../styles/components/nfts.css';
 
 const NFTs = () => {
+  const { addNotification } = useNotifications();
   const [activeTab, setActiveTab] = useState('mynfts');
   const [viewMode, setViewMode] = useState('grid');
   const [filterCategory, setFilterCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [priceRange, setPriceRange] = useState([0, 100]);
+  const [rarityFilter, setRarityFilter] = useState('all');
+  const [sortBy, setSortBy] = useState('recent');
+  const [blockchainFilter, setBlockchainFilter] = useState('all');
+  const [showFilters, setShowFilters] = useState(false);
+  
+  // Modal states
+  const [selectedNFT, setSelectedNFT] = useState(null);
+  const [showBuyModal, setShowBuyModal] = useState(false);
+  const [showSellModal, setShowSellModal] = useState(false);
+  const [showTransferModal, setShowTransferModal] = useState(false);
+  const [showDetailModal, setShowDetailModal] = useState(false);
+  const [sellPrice, setSellPrice] = useState('');
+  const [transferAddress, setTransferAddress] = useState('');
+  
+  // Wallet
+  const [walletBalance] = useState(15.5);
 
-  // Mock NFT data
-  const myNFTs = [
+  // NFT Data
+  const [myNFTs, setMyNFTs] = useState([
     { 
       id: 1, 
       name: 'Bored Ape #7234', 
       collection: 'Bored Ape Yacht Club',
-      image: 'https://via.placeholder.com/300x300/667eea/ffffff?text=BAYC+7234',
+      image: 'https://api.dicebear.com/7.x/bottts/svg?seed=bayc7234&scale=80&backgroundColor=ffd93d',
       price: 45.5,
       lastSale: 42.3,
+      purchasePrice: 40.0,
       category: 'Art',
-      rarity: 'Legendary'
+      rarity: 'Legendary',
+      blockchain: 'Ethereum'
     },
     { 
       id: 2, 
       name: 'CryptoPunk #3100', 
       collection: 'CryptoPunks',
-      image: 'https://via.placeholder.com/300x300/f093fb/ffffff?text=Punk+3100',
+      image: 'https://api.dicebear.com/7.x/pixel-art/svg?seed=punk3100&scale=80&backgroundColor=e0aaff',
       price: 78.2,
       lastSale: 75.0,
+      purchasePrice: 70.0,
       category: 'Art',
-      rarity: 'Epic'
+      rarity: 'Epic',
+      blockchain: 'Ethereum'
     },
     { 
       id: 3, 
       name: 'Azuki #9045', 
       collection: 'Azuki',
-      image: 'https://via.placeholder.com/300x300/4facfe/ffffff?text=Azuki+9045',
+      image: 'https://api.dicebear.com/7.x/avataaars/svg?seed=azuki9045&scale=80&backgroundColor=ffc6ff',
       price: 12.8,
       lastSale: 11.5,
+      purchasePrice: 10.0,
       category: 'Art',
-      rarity: 'Rare'
+      rarity: 'Rare',
+      blockchain: 'Ethereum'
     },
     { 
       id: 4, 
       name: 'Doodle #2341', 
       collection: 'Doodles',
-      image: 'https://via.placeholder.com/300x300/00f2fe/ffffff?text=Doodle+2341',
+      image: 'https://api.dicebear.com/7.x/shapes/svg?seed=doodle2341&scale=80&backgroundColor=caffbf',
       price: 8.4,
       lastSale: 8.0,
+      purchasePrice: 7.5,
       category: 'Art',
-      rarity: 'Common'
+      rarity: 'Common',
+      blockchain: 'Ethereum'
     },
     { 
       id: 5, 
       name: 'Clone X #5678', 
       collection: 'Clone X',
-      image: 'https://via.placeholder.com/300x300/43e97b/ffffff?text=CloneX+5678',
+      image: 'https://api.dicebear.com/7.x/bottts-neutral/svg?seed=clonex5678&scale=80&backgroundColor=a0c4ff',
       price: 15.2,
       lastSale: 14.8,
+      purchasePrice: 13.0,
       category: 'Gaming',
-      rarity: 'Rare'
+      rarity: 'Rare',
+      blockchain: 'Ethereum'
     },
     { 
       id: 6, 
       name: 'Moonbird #1234', 
       collection: 'Moonbirds',
-      image: 'https://via.placeholder.com/300x300/fa709a/ffffff?text=Moonbird+1234',
+      image: 'https://api.dicebear.com/7.x/fun-emoji/svg?seed=moonbird1234&scale=80&backgroundColor=bdb2ff',
       price: 22.5,
       lastSale: 21.0,
+      purchasePrice: 19.0,
       category: 'Art',
-      rarity: 'Epic'
+      rarity: 'Epic',
+      blockchain: 'Ethereum'
     }
-  ];
+  ]);
 
   const trendingNFTs = [
     { 
       id: 101, 
       name: 'Pudgy Penguin #4567', 
       collection: 'Pudgy Penguins',
-      image: 'https://via.placeholder.com/300x300/fee140/000000?text=Pudgy+4567',
+      image: 'https://api.dicebear.com/7.x/big-smile/svg?seed=pudgy4567&scale=80&backgroundColor=9bf6ff',
       price: 18.9,
       volume24h: 245.8,
       change24h: 12.5,
-      category: 'Art'
+      category: 'Art',
+      rarity: 'Rare',
+      blockchain: 'Ethereum',
+      listed: true
     },
     { 
       id: 102, 
       name: 'Mutant Ape #8901', 
       collection: 'Mutant Ape Yacht Club',
-      image: 'https://via.placeholder.com/300x300/30cfd0/ffffff?text=MAYC+8901',
+      image: 'https://api.dicebear.com/7.x/bottts/svg?seed=mayc8901&scale=80&backgroundColor=fdffb6',
       price: 32.4,
       volume24h: 512.3,
       change24h: -5.2,
-      category: 'Art'
+      category: 'Art',
+      rarity: 'Epic',
+      blockchain: 'Ethereum',
+      listed: true
     },
     { 
       id: 103, 
       name: 'Otherdeed #2345', 
       collection: 'Otherdeed',
-      image: 'https://via.placeholder.com/300x300/a8edea/000000?text=Otherdeed+2345',
+      image: 'https://api.dicebear.com/7.x/identicon/svg?seed=otherdeed2345&scale=80&backgroundColor=a8dadc',
       price: 2.8,
       volume24h: 89.4,
       change24h: 8.3,
-      category: 'Virtual Land'
+      category: 'Virtual Land',
+      rarity: 'Common',
+      blockchain: 'Ethereum',
+      listed: true
     }
   ];
 
+  // Calculate totals dynamically
+  const ethToUsd = 3541.20; // ETH price in USD
+  const totalValue = myNFTs.reduce((sum, nft) => sum + nft.price, 0);
+  const totalProfit = myNFTs.reduce((sum, nft) => sum + (nft.price - nft.purchasePrice), 0);
+  const profitPercentage = ((totalProfit / myNFTs.reduce((sum, nft) => sum + nft.purchasePrice, 0)) * 100).toFixed(2);
+
+  // Handlers
+  const handleBuyNFT = (nft) => {
+    setSelectedNFT(nft);
+    setShowBuyModal(true);
+  };
+
+  const confirmBuy = () => {
+    if (walletBalance < selectedNFT.price) {
+      addNotification('error', 'Insufficient balance');
+      return;
+    }
+    addNotification('success', `Successfully purchased ${selectedNFT.name}!`);
+    setShowBuyModal(false);
+  };
+
+  const handleSellNFT = (nft) => {
+    setSelectedNFT(nft);
+    setSellPrice(nft.price.toString());
+    setShowSellModal(true);
+  };
+
+  const confirmSell = () => {
+    if (!sellPrice || parseFloat(sellPrice) <= 0) {
+      addNotification('error', 'Please enter a valid price');
+      return;
+    }
+    addNotification('success', `Listed ${selectedNFT.name} for ${sellPrice} ETH!`);
+    setShowSellModal(false);
+    setSellPrice('');
+  };
+
+  const handleTransferNFT = (nft) => {
+    setSelectedNFT(nft);
+    setShowTransferModal(true);
+  };
+
+  const confirmTransfer = () => {
+    if (!transferAddress || transferAddress.length < 10) {
+      addNotification('error', 'Please enter a valid address');
+      return;
+    }
+    addNotification('success', `Transferred ${selectedNFT.name} successfully!`);
+    setMyNFTs(myNFTs.filter(nft => nft.id !== selectedNFT.id));
+    setShowTransferModal(false);
+    setTransferAddress('');
+  };
+
+  const handleViewDetails = (nft) => {
+    setSelectedNFT(nft);
+    setShowDetailModal(true);
+  };
+
+  const handleViewCollection = (collectionName) => {
+    // Switch to trending tab and filter by collection
+    setActiveTab('trending');
+    setSearchQuery(collectionName);
+    addNotification('info', `Showing NFTs from ${collectionName}`);
+  };
+
+  // Filtering
   const filteredNFTs = (activeTab === 'mynfts' ? myNFTs : trendingNFTs).filter(nft => {
     const matchesCategory = filterCategory === 'all' || nft.category === filterCategory;
     const matchesSearch = nft.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          nft.collection.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCategory && matchesSearch;
+    const matchesPrice = nft.price >= priceRange[0] && nft.price <= priceRange[1];
+    const matchesRarity = rarityFilter === 'all' || nft.rarity === rarityFilter;
+    const matchesBlockchain = blockchainFilter === 'all' || nft.blockchain === blockchainFilter;
+    return matchesCategory && matchesSearch && matchesPrice && matchesRarity && matchesBlockchain;
+  }).sort((a, b) => {
+    if (sortBy === 'price-low') return a.price - b.price;
+    if (sortBy === 'price-high') return b.price - a.price;
+    if (sortBy === 'rarity') {
+      const rarityOrder = { 'Legendary': 4, 'Epic': 3, 'Rare': 2, 'Common': 1 };
+      return (rarityOrder[b.rarity] || 0) - (rarityOrder[a.rarity] || 0);
+    }
+    return 0;
   });
 
   return (
     <main className="main-content">
+      {/* Header */}
       <div className="nfts-header">
         <div>
           <h1 className="page-title">NFT Marketplace</h1>
           <p className="page-subtitle">Discover, collect, and trade digital assets</p>
         </div>
-        <div className="nfts-stats-mini">
-          <div className="stat-mini">
-            <span className="stat-mini-label">Total Volume</span>
-            <span className="stat-mini-value">1,234.5 ETH</span>
+        <div className="header-stats">
+          <div className="stat-card">
+            <span className="stat-label">Wallet Balance</span>
+            <span className="stat-value">{formatPrice(walletBalance)} ETH</span>
+            <span className="stat-usd">${formatPrice(walletBalance * ethToUsd)}</span>
           </div>
-          <div className="stat-mini">
-            <span className="stat-mini-label">Floor Price</span>
-            <span className="stat-mini-value">8.2 ETH</span>
-          </div>
+          {activeTab === 'mynfts' && (
+            <>
+              <div className="stat-card">
+                <span className="stat-label">Total Value</span>
+                <span className="stat-value">{formatPrice(totalValue)} ETH</span>
+                <span className="stat-usd">${formatPrice(totalValue * ethToUsd)}</span>
+              </div>
+              <div className="stat-card">
+                <span className="stat-label">Total Profit</span>
+                <span className={`stat-value ${totalProfit >= 0 ? 'positive' : 'negative'}`}>
+                  {totalProfit >= 0 ? '+' : ''}{formatPrice(totalProfit)} ETH ({profitPercentage}%)
+                </span>
+                <span className={`stat-usd ${totalProfit >= 0 ? 'positive' : 'negative'}`}>
+                  {totalProfit >= 0 ? '+' : ''}${formatPrice(totalProfit * ethToUsd)}
+                </span>
+              </div>
+              <div className="stat-card">
+                <span className="stat-label">NFTs Owned</span>
+                <span className="stat-value">{myNFTs.length}</span>
+              </div>
+            </>
+          )}
         </div>
       </div>
 
+      {/* Controls */}
       <div className="nfts-controls">
         <div className="nfts-tabs">
           <button 
@@ -145,24 +283,40 @@ const NFTs = () => {
           >
             Trending
           </button>
+          <button 
+            className={`nfts-tab ${activeTab === 'collections' ? 'active' : ''}`}
+            onClick={() => setActiveTab('collections')}
+          >
+            Collections
+          </button>
         </div>
 
-        <div className="nfts-filters">
-          <div className="search-box">
-            <svg className="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-            <input
-              type="text"
-              className="search-input"
-              placeholder="Search NFTs..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </div>
+        <button 
+          className="filter-toggle-btn"
+          onClick={() => setShowFilters(!showFilters)}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <line x1="4" y1="6" x2="20" y2="6"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="18" x2="20" y2="18"/>
+          </svg>
+          Filters
+        </button>
+      </div>
 
+      {/* Filters Panel */}
+      <div className={`nfts-filters-panel ${showFilters ? 'show' : ''}`}>
+        <div className="filters-row">
+          <input
+            type="text"
+            className="search-input"
+            placeholder="Search NFTs..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+          
           <select 
-            className="category-select"
+            className="filter-select"
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
           >
@@ -172,129 +326,285 @@ const NFTs = () => {
             <option value="Virtual Land">Virtual Land</option>
           </select>
 
-          <div className="view-toggle">
-            <button 
-              className={`view-btn ${viewMode === 'grid' ? 'active' : ''}`}
-              onClick={() => setViewMode('grid')}
-              title="Grid View"
-            >
-              <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z"/>
-              </svg>
-            </button>
-            <button 
-              className={`view-btn ${viewMode === 'list' ? 'active' : ''}`}
-              onClick={() => setViewMode('list')}
-              title="List View"
-            >
-              <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M3 4h18v2H3V4zm0 7h18v2H3v-2zm0 7h18v2H3v-2z"/>
-              </svg>
-            </button>
+          <select 
+            className="filter-select"
+            value={rarityFilter}
+            onChange={(e) => setRarityFilter(e.target.value)}
+          >
+            <option value="all">All Rarities</option>
+            <option value="Legendary">Legendary</option>
+            <option value="Epic">Epic</option>
+            <option value="Rare">Rare</option>
+            <option value="Common">Common</option>
+          </select>
+
+          <select 
+            className="filter-select"
+            value={blockchainFilter}
+            onChange={(e) => setBlockchainFilter(e.target.value)}
+          >
+            <option value="all">All Blockchains</option>
+            <option value="Ethereum">Ethereum</option>
+            <option value="Solana">Solana</option>
+            <option value="Polygon">Polygon</option>
+          </select>
+
+          <select 
+            className="filter-select"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+          >
+            <option value="recent">Recent</option>
+            <option value="price-low">Price: Low to High</option>
+            <option value="price-high">Price: High to Low</option>
+            <option value="rarity">Rarity</option>
+          </select>
+        </div>
+
+        <div className="price-slider-container">
+          <label className="slider-label">
+            Price Range: {priceRange[0]} ETH - {priceRange[1]} ETH
+          </label>
+          <div className="slider-inputs">
+            <input
+              type="number"
+              className="price-input"
+              placeholder="Min"
+              value={priceRange[0]}
+              onChange={(e) => setPriceRange([parseFloat(e.target.value) || 0, priceRange[1]])}
+              min="0"
+              max={priceRange[1]}
+            />
+            <span className="slider-separator">to</span>
+            <input
+              type="number"
+              className="price-input"
+              placeholder="Max"
+              value={priceRange[1]}
+              onChange={(e) => setPriceRange([priceRange[0], parseFloat(e.target.value) || 100])}
+              min={priceRange[0]}
+            />
           </div>
         </div>
       </div>
 
-      {filteredNFTs.length === 0 ? (
-        <div className="no-results">
-          <div className="no-results-icon">🔍</div>
-          <div className="no-results-text">No NFTs found</div>
-          <div className="no-results-subtext">Try adjusting your filters or search query</div>
+      {/* NFT Grid */}
+      {activeTab === 'collections' ? (
+        <div className="collections-view">
+          <div className="collection-card">
+            <div className="collection-banner" style={{background: 'linear-gradient(135deg, #667eea, #764ba2)'}}></div>
+            <div className="collection-info">
+              <h3>Bored Ape Yacht Club</h3>
+              <p>Floor: 45.5 ETH • Volume: 125K ETH</p>
+              <button 
+                className="view-collection-btn"
+                onClick={() => handleViewCollection('Bored Ape Yacht Club')}
+              >
+                View Collection
+              </button>
+            </div>
+          </div>
+          <div className="collection-card">
+            <div className="collection-banner" style={{background: 'linear-gradient(135deg, #f093fb, #f5576c)'}}></div>
+            <div className="collection-info">
+              <h3>CryptoPunks</h3>
+              <p>Floor: 78.2 ETH • Volume: 890K ETH</p>
+              <button 
+                className="view-collection-btn"
+                onClick={() => handleViewCollection('CryptoPunks')}
+              >
+                View Collection
+              </button>
+            </div>
+          </div>
+          <div className="collection-card">
+            <div className="collection-banner" style={{background: 'linear-gradient(135deg, #4facfe, #00f2fe)'}}></div>
+            <div className="collection-info">
+              <h3>Azuki</h3>
+              <p>Floor: 12.8 ETH • Volume: 320K ETH</p>
+              <button 
+                className="view-collection-btn"
+                onClick={() => handleViewCollection('Azuki')}
+              >
+                View Collection
+              </button>
+            </div>
+          </div>
         </div>
       ) : (
-        <div className={`nfts-${viewMode}`}>
+        <div className="nfts-grid">
           {filteredNFTs.map(nft => (
-            <NFTCard key={nft.id} nft={nft} viewMode={viewMode} activeTab={activeTab} />
+            <NFTCard 
+              key={nft.id} 
+              nft={nft} 
+              activeTab={activeTab}
+              ethToUsd={ethToUsd}
+              onBuy={() => handleBuyNFT(nft)}
+              onSell={() => handleSellNFT(nft)}
+              onTransfer={() => handleTransferNFT(nft)}
+              onViewDetails={() => handleViewDetails(nft)}
+            />
           ))}
+        </div>
+      )}
+
+      {/* Buy Modal */}
+      {showBuyModal && selectedNFT && (
+        <div className="modal-overlay" onClick={() => setShowBuyModal(false)}>
+          <div className="nft-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2>Buy NFT</h2>
+              <button className="modal-close" onClick={() => setShowBuyModal(false)}>×</button>
+            </div>
+            <div className="modal-body">
+              <img src={selectedNFT.image} alt={selectedNFT.name} className="modal-nft-image" />
+              <h3>{selectedNFT.name}</h3>
+              <p className="modal-collection">{selectedNFT.collection}</p>
+              <div className="modal-info">
+                <div className="info-row">
+                  <span>Price:</span>
+                  <span className="highlight">{formatPrice(selectedNFT.price)} ETH</span>
+                </div>
+                <div className="info-row">
+                  <span>Gas Fee (est):</span>
+                  <span>0.005 ETH</span>
+                </div>
+                <div className="info-row total">
+                  <span>Total:</span>
+                  <span className="highlight">{formatPrice(selectedNFT.price + 0.005)} ETH</span>
+                </div>
+                <div className="info-row">
+                  <span>Your Balance:</span>
+                  <span>{formatPrice(walletBalance)} ETH</span>
+                </div>
+              </div>
+              <button 
+                className="modal-btn primary"
+                onClick={confirmBuy}
+                disabled={walletBalance < selectedNFT.price}
+              >
+                {walletBalance < selectedNFT.price ? 'Insufficient Balance' : 'Confirm Purchase'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Sell Modal */}
+      {showSellModal && selectedNFT && (
+        <div className="modal-overlay" onClick={() => setShowSellModal(false)}>
+          <div className="nft-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2>List NFT for Sale</h2>
+              <button className="modal-close" onClick={() => setShowSellModal(false)}>×</button>
+            </div>
+            <div className="modal-body">
+              <img src={selectedNFT.image} alt={selectedNFT.name} className="modal-nft-image" />
+              <h3>{selectedNFT.name}</h3>
+              <div className="form-group">
+                <label>Listing Price (ETH)</label>
+                <input
+                  type="number"
+                  value={sellPrice}
+                  onChange={(e) => setSellPrice(e.target.value)}
+                  placeholder="0.00"
+                  step="0.01"
+                />
+              </div>
+              <div className="modal-info">
+                <div className="info-row">
+                  <span>Platform Fee (2.5%):</span>
+                  <span>{formatPrice(parseFloat(sellPrice || 0) * 0.025)} ETH</span>
+                </div>
+                <div className="info-row total">
+                  <span>You'll Receive:</span>
+                  <span className="highlight">{formatPrice(parseFloat(sellPrice || 0) * 0.975)} ETH</span>
+                </div>
+              </div>
+              <button className="modal-btn primary" onClick={confirmSell}>
+                List for Sale
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Transfer Modal */}
+      {showTransferModal && selectedNFT && (
+        <div className="modal-overlay" onClick={() => setShowTransferModal(false)}>
+          <div className="nft-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <h2>Transfer NFT</h2>
+              <button className="modal-close" onClick={() => setShowTransferModal(false)}>×</button>
+            </div>
+            <div className="modal-body">
+              <img src={selectedNFT.image} alt={selectedNFT.name} className="modal-nft-image" />
+              <h3>{selectedNFT.name}</h3>
+              <div className="form-group">
+                <label>Recipient Address</label>
+                <input
+                  type="text"
+                  value={transferAddress}
+                  onChange={(e) => setTransferAddress(e.target.value)}
+                  placeholder="0x..."
+                />
+              </div>
+              <div className="warning-box">
+                ⚠️ Please verify the address carefully. Transfers cannot be reversed.
+              </div>
+              <button className="modal-btn primary" onClick={confirmTransfer}>
+                Confirm Transfer
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </main>
   );
 };
 
-const NFTCard = ({ nft, viewMode, activeTab }) => {
-  if (viewMode === 'list') {
-    return (
-      <div className="nft-list-item">
-        <img src={nft.image} alt={nft.name} className="nft-list-image" />
-        <div className="nft-list-info">
-          <div className="nft-list-name">{nft.name}</div>
-          <div className="nft-list-collection">{nft.collection}</div>
-        </div>
-        {activeTab === 'mynfts' && nft.rarity && (
-          <div className={`nft-rarity rarity-${nft.rarity.toLowerCase()}`}>
-            {nft.rarity}
-          </div>
-        )}
-        <div className="nft-list-price">
-          <div className="nft-price-label">Price</div>
-          <div className="nft-price-value">{formatPrice(nft.price)} ETH</div>
-        </div>
-        {activeTab === 'trending' && (
-          <>
-            <div className="nft-list-volume">
-              <div className="nft-volume-label">24h Volume</div>
-              <div className="nft-volume-value">{formatPrice(nft.volume24h)} ETH</div>
-            </div>
-            <div className={`nft-list-change ${nft.change24h >= 0 ? 'positive' : 'negative'}`}>
-              {nft.change24h >= 0 ? '+' : ''}{nft.change24h.toFixed(2)}%
-            </div>
-          </>
-        )}
-        {activeTab === 'mynfts' && (
-          <div className="nft-list-actions">
-            <button className="btn-action btn-sell">Sell</button>
-            <button className="btn-action btn-transfer">Transfer</button>
-          </div>
-        )}
-      </div>
-    );
-  }
+// NFT Card Component
+const NFTCard = ({ nft, activeTab, ethToUsd, onBuy, onSell, onTransfer, onViewDetails }) => {
+  const getBlockchainIcon = (blockchain) => {
+    const icons = {
+      'Ethereum': '⟠',
+      'Solana': '◎',
+      'Polygon': '⬡'
+    };
+    return icons[blockchain] || '⬡';
+  };
 
   return (
-    <div className="nft-card">
+    <div className="nft-card" onClick={onViewDetails}>
       <div className="nft-image-wrapper">
         <img src={nft.image} alt={nft.name} className="nft-image" />
-        {activeTab === 'mynfts' && nft.rarity && (
-          <div className={`nft-rarity-badge rarity-${nft.rarity.toLowerCase()}`}>
-            {nft.rarity}
+        <div className={`nft-rarity-badge rarity-${nft.rarity.toLowerCase()}`}>
+          {nft.rarity}
+        </div>
+        <div className="nft-blockchain-badge">
+          {getBlockchainIcon(nft.blockchain)}
+        </div>
+      </div>
+      <div className="nft-card-content">
+        <h3 className="nft-name">{nft.name}</h3>
+        <p className="nft-collection">{nft.collection}</p>
+        <div className="nft-price-section">
+          <span className="nft-price-label">Price</span>
+          <div className="nft-price-group">
+            <span className="nft-price">{formatPrice(nft.price)} ETH</span>
+            <span className="nft-price-usd">${formatPrice(nft.price * ethToUsd)}</span>
+          </div>
+        </div>
+        {activeTab === 'mynfts' && (
+          <div className="nft-actions" onClick={(e) => e.stopPropagation()}>
+            <button className="nft-btn sell" onClick={onSell}>Sell</button>
+            <button className="nft-btn transfer" onClick={onTransfer}>Transfer</button>
           </div>
         )}
         {activeTab === 'trending' && (
-          <div className={`nft-change-badge ${nft.change24h >= 0 ? 'positive' : 'negative'}`}>
-            {nft.change24h >= 0 ? '+' : ''}{nft.change24h.toFixed(1)}%
-          </div>
-        )}
-      </div>
-      <div className="nft-card-content">
-        <div className="nft-card-header">
-          <div className="nft-name">{nft.name}</div>
-          <div className="nft-collection">{nft.collection}</div>
-        </div>
-        <div className="nft-card-footer">
-          <div className="nft-price-section">
-            <span className="nft-price-label">
-              {activeTab === 'mynfts' ? 'Current Price' : 'Floor Price'}
-            </span>
-            <span className="nft-price">{formatPrice(nft.price)} ETH</span>
-          </div>
-          {activeTab === 'trending' && (
-            <div className="nft-volume-section">
-              <span className="nft-volume-label">24h Vol</span>
-              <span className="nft-volume">{formatPrice(nft.volume24h)} ETH</span>
-            </div>
-          )}
-          {activeTab === 'mynfts' && nft.lastSale && (
-            <div className="nft-last-sale">
-              Last: {formatPrice(nft.lastSale)} ETH
-            </div>
-          )}
-        </div>
-        {activeTab === 'mynfts' && (
-          <div className="nft-card-actions">
-            <button className="btn-action btn-sell">Sell</button>
-            <button className="btn-action btn-transfer">Transfer</button>
-          </div>
+          <button className="nft-btn buy" onClick={(e) => { e.stopPropagation(); onBuy(); }}>
+            Buy Now
+          </button>
         )}
       </div>
     </div>

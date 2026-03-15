@@ -25,6 +25,7 @@ export const NAV_ITEMS = {
     { id: 'history', label: 'History', icon: 'clock' },
   ],
   portfolio: [
+    { id: 'wallet', label: 'Wallet', icon: 'wallet' },
     { id: 'assets', label: 'Assets', icon: 'box' },
     { id: 'analytics', label: 'Analytics', icon: 'bar-chart' },
     { id: 'reports', label: 'Reports', icon: 'file', badge: '3' },

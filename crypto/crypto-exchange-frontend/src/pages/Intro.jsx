@@ -1,12 +1,10 @@
 import { useState, useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import "../styles/components/intro.css";
 
 function Intro() {
   const [scrolled, setScrolled] = useState(false);
-  const [cryptoData, setCryptoData] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('trending');
-  const scrollContainerRef = useRef(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -14,48 +12,6 @@ function Intro() {
     };
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  // Fetch real crypto data from CoinGecko API
-  useEffect(() => {
-    const fetchCryptoData = async () => {
-      try {
-        const response = await fetch(
-          'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=bitcoin,ethereum,solana,cardano,ripple,polkadot,dogecoin,shiba-inu,avalanche-2,chainlink,polygon,litecoin,uniswap,cosmos,ethereum-classic,stellar,monero,tron,bitcoin-cash,algorand&order=market_cap_desc&sparkline=true&price_change_percentage=24h'
-        );
-        const data = await response.json();
-        
-        const formattedData = data.map(coin => ({
-          id: coin.id,
-          name: coin.name,
-          symbol: coin.symbol.toUpperCase(),
-          icon: coin.image,
-          price: coin.current_price < 1 
-            ? coin.current_price.toFixed(8) 
-            : coin.current_price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-          change: coin.price_change_percentage_24h?.toFixed(2) || "0.00",
-          positive: coin.price_change_percentage_24h >= 0,
-          sparkline: coin.sparkline_in_7d?.price || [],
-        }));
-        
-        setCryptoData(formattedData);
-        setLoading(false);
-      } catch (error) {
-        console.error('Error fetching crypto data:', error);
-        // Fallback data
-        setCryptoData([
-          { id: 'bitcoin', name: 'Bitcoin', symbol: "BTC", price: "67,234.50", change: "+2.45", positive: true, sparkline: [] },
-          { id: 'ethereum', name: 'Ethereum', symbol: "ETH", price: "3,456.78", change: "+1.23", positive: true, sparkline: [] },
-          { id: 'solana', name: 'Solana', symbol: "SOL", price: "145.67", change: "-0.89", positive: false, sparkline: [] },
-        ]);
-        setLoading(false);
-      }
-    };
-
-    fetchCryptoData();
-    // Refresh data every 60 seconds
-    const interval = setInterval(fetchCryptoData, 60000);
-    return () => clearInterval(interval);
   }, []);
 
   const features = [
@@ -106,8 +62,8 @@ function Intro() {
             <a href="#contact">Contact</a>
           </nav>
           <div className="header-actions">
-            <button className="btn-secondary" onClick={() => window.location.href = '/login'}>Login</button>
-            <button className="btn-primary" onClick={() => window.location.href = '/signup'}>Get Started</button>
+            <button className="btn-secondary" onClick={() => navigate('/login')}>Login</button>
+            <button className="btn-primary" onClick={() => navigate('/signup')}>Get Started</button>
           </div>
         </div>
       </header>
@@ -129,19 +85,39 @@ function Intro() {
               Buy, sell, and trade cryptocurrencies and forex pairs on a professional and secure platform.
             </p>
             <div className="hero-buttons">
-              <button className="btn-hero-primary" onClick={() => window.location.href = '/signup'}>Get Started</button>
+              <button className="btn-hero-primary" onClick={() => navigate('/signup')}>Get Started</button>
               <button className="btn-hero-secondary" onClick={() => window.location.href = '#features'}>Explore Features</button>
             </div>
           </div>
           <div className="hero-visual">
-            <div className="dashboard-mockup">
-              <div className="mockup-header">
-                <span className="mockup-dot"></span>
-                <span className="mockup-dot"></span>
-                <span className="mockup-dot"></span>
+            <div className="crypto-abstract">
+              <div className="crypto-symbols">
+                <div className="symbol-float symbol-btc">₿</div>
+                <div className="symbol-float symbol-eth">Ξ</div>
+                <div className="symbol-float symbol-chart">📊</div>
               </div>
-              <div className="mockup-content">
-                <div className="mockup-chart"></div>
+              <div className="trading-chart">
+                <div className="chart-grid"></div>
+                <div className="candlestick-container">
+                  <div className="candlestick green" style={{height: '60%'}}></div>
+                  <div className="candlestick red" style={{height: '40%'}}></div>
+                  <div className="candlestick green" style={{height: '75%'}}></div>
+                  <div className="candlestick green" style={{height: '55%'}}></div>
+                  <div className="candlestick red" style={{height: '45%'}}></div>
+                  <div className="candlestick green" style={{height: '80%'}}></div>
+                  <div className="candlestick green" style={{height: '70%'}}></div>
+                  <div className="candlestick red" style={{height: '50%'}}></div>
+                </div>
+                <div className="trend-line"></div>
+                <div className="price-indicators">
+                  <div className="price-tag up">+12.5%</div>
+                  <div className="price-tag">$67,234</div>
+                </div>
+              </div>
+              <div className="data-stream">
+                <div className="data-line"></div>
+                <div className="data-line"></div>
+                <div className="data-line"></div>
               </div>
             </div>
           </div>
@@ -152,86 +128,118 @@ function Intro() {
         </div>
       </section>
 
-      {/* Market Snapshot */}
-      <section className="market-snapshot">
-        <div className="container-full">
-          <div className="market-header">
-            <h2 className="section-title">Live Market Prices</h2>
-            <div className="market-tabs">
-              <button 
-                className={`market-tab ${activeTab === 'trending' ? 'active' : ''}`}
-                onClick={() => setActiveTab('trending')}
-              >
-                <span className="tab-icon">🔥</span> Trending
-              </button>
-              <button 
-                className={`market-tab ${activeTab === 'movers' ? 'active' : ''}`}
-                onClick={() => setActiveTab('movers')}
-              >
-                <span className="tab-icon">📈</span> Top Movers
-              </button>
+      {/* Market Overview - Ticker Style */}
+      <section className="market-ticker-section">
+        <div className="ticker-wrapper">
+          <div className="ticker-content">
+            <div className="ticker-item">
+              <span className="ticker-icon">₿</span>
+              <span className="ticker-name">Bitcoin</span>
+              <span className="ticker-price">$67,234.50</span>
+              <span className="ticker-change positive">+2.45%</span>
             </div>
-            <div className="scroll-controls">
-              <button 
-                className="scroll-btn"
-                onClick={() => {
-                  if (scrollContainerRef.current) {
-                    scrollContainerRef.current.scrollBy({ left: -350, behavior: 'smooth' });
-                  }
-                }}
-              >
-                ←
-              </button>
-              <button 
-                className="scroll-btn"
-                onClick={() => {
-                  if (scrollContainerRef.current) {
-                    scrollContainerRef.current.scrollBy({ left: 350, behavior: 'smooth' });
-                  }
-                }}
-              >
-                →
-              </button>
+            <div className="ticker-item">
+              <span className="ticker-icon">Ξ</span>
+              <span className="ticker-name">Ethereum</span>
+              <span className="ticker-price">$3,456.78</span>
+              <span className="ticker-change positive">+1.23%</span>
+            </div>
+            <div className="ticker-item">
+              <span className="ticker-icon">◎</span>
+              <span className="ticker-name">Solana</span>
+              <span className="ticker-price">$145.67</span>
+              <span className="ticker-change negative">-0.89%</span>
+            </div>
+            <div className="ticker-item">
+              <span className="ticker-icon">⬡</span>
+              <span className="ticker-name">Cardano</span>
+              <span className="ticker-price">$0.45</span>
+              <span className="ticker-change positive">+2.34%</span>
+            </div>
+            <div className="ticker-item">
+              <span className="ticker-icon">Ð</span>
+              <span className="ticker-name">Dogecoin</span>
+              <span className="ticker-price">$0.08</span>
+              <span className="ticker-change positive">+5.67%</span>
+            </div>
+            <div className="ticker-item">
+              <span className="ticker-icon">⬢</span>
+              <span className="ticker-name">Polygon</span>
+              <span className="ticker-price">$0.89</span>
+              <span className="ticker-change positive">+1.89%</span>
+            </div>
+            {/* Duplicate for seamless loop */}
+            <div className="ticker-item">
+              <span className="ticker-icon">₿</span>
+              <span className="ticker-name">Bitcoin</span>
+              <span className="ticker-price">$67,234.50</span>
+              <span className="ticker-change positive">+2.45%</span>
+            </div>
+            <div className="ticker-item">
+              <span className="ticker-icon">Ξ</span>
+              <span className="ticker-name">Ethereum</span>
+              <span className="ticker-price">$3,456.78</span>
+              <span className="ticker-change positive">+1.23%</span>
+            </div>
+            <div className="ticker-item">
+              <span className="ticker-icon">◎</span>
+              <span className="ticker-name">Solana</span>
+              <span className="ticker-price">$145.67</span>
+              <span className="ticker-change negative">-0.89%</span>
+            </div>
+            <div className="ticker-item">
+              <span className="ticker-icon">⬡</span>
+              <span className="ticker-name">Cardano</span>
+              <span className="ticker-price">$0.45</span>
+              <span className="ticker-change positive">+2.34%</span>
+            </div>
+            <div className="ticker-item">
+              <span className="ticker-icon">Ð</span>
+              <span className="ticker-name">Dogecoin</span>
+              <span className="ticker-price">$0.08</span>
+              <span className="ticker-change positive">+5.67%</span>
+            </div>
+            <div className="ticker-item">
+              <span className="ticker-icon">⬢</span>
+              <span className="ticker-name">Polygon</span>
+              <span className="ticker-price">$0.89</span>
+              <span className="ticker-change positive">+1.89%</span>
             </div>
           </div>
-          {loading ? (
-            <div className="loading-spinner">Loading market data...</div>
-          ) : (
-            <div className="market-scroll-container" ref={scrollContainerRef}>
-              <div className="market-grid-horizontal">
-                {cryptoData.map((asset) => (
-                  <div key={asset.id} className="market-card-horizontal">
-                    <div className="market-card-header">
-                      {asset.icon ? (
-                        <img src={asset.icon} alt={asset.name} className="crypto-icon" />
-                      ) : (
-                        <div className="crypto-icon-placeholder">{asset.symbol[0]}</div>
-                      )}
-                      <div className="market-info">
-                        <div className="market-name">{asset.name}</div>
-                        <div className="market-symbol">{asset.symbol}</div>
-                      </div>
-                    </div>
-                    {asset.sparkline && asset.sparkline.length > 0 && (
-                      <div className="sparkline-container">
-                        <Sparkline data={asset.sparkline} positive={asset.positive} />
-                      </div>
-                    )}
-                    <div className="market-price-row">
-                      <div>
-                        <div className="market-price">${asset.price}</div>
-                        <div className="usd-label">USD</div>
-                      </div>
-                      <div className={`market-change ${asset.positive ? "positive" : "negative"}`}>
-                        {asset.positive ? "+" : ""}{asset.change}% <span className="time-label">24H</span>
-                      </div>
-                    </div>
-                    <button className="buy-btn">Buy</button>
-                  </div>
-                ))}
-              </div>
+        </div>
+      </section>
+
+      {/* Market Stats Grid */}
+      <section className="market-stats-section">
+        <div className="container">
+          <h2 className="section-title">Market Overview</h2>
+          <p className="section-subtitle">Real-time cryptocurrency market statistics</p>
+          <div className="stats-grid">
+            <div className="stat-card">
+              <div className="stat-icon">📊</div>
+              <div className="stat-value">$2.1T</div>
+              <div className="stat-label">Total Market Cap</div>
+              <div className="stat-change positive">+3.2%</div>
             </div>
-          )}
+            <div className="stat-card">
+              <div className="stat-icon">💰</div>
+              <div className="stat-value">$89.5B</div>
+              <div className="stat-label">24h Trading Volume</div>
+              <div className="stat-change positive">+12.5%</div>
+            </div>
+            <div className="stat-card">
+              <div className="stat-icon">₿</div>
+              <div className="stat-value">48.2%</div>
+              <div className="stat-label">Bitcoin Dominance</div>
+              <div className="stat-change negative">-0.8%</div>
+            </div>
+            <div className="stat-card">
+              <div className="stat-icon">🔥</div>
+              <div className="stat-value">12,450+</div>
+              <div className="stat-label">Active Cryptocurrencies</div>
+              <div className="stat-change positive">+2.1%</div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -275,13 +283,47 @@ function Intro() {
           <h2 className="section-title">Professional Trading Interface</h2>
           <p className="section-subtitle">Advanced tools for serious traders</p>
           <div className="preview-mockup">
-            <div className="preview-screen">
-              <div className="preview-chart-area">
-                <div className="preview-chart-lines"></div>
+            <div className="preview-image-container">
+              <img 
+                src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1200&h=700&fit=crop" 
+                alt="Professional Trading Interface" 
+                className="preview-image"
+                onError={(e) => {
+                  e.target.style.display = 'none';
+                  e.target.nextSibling.style.display = 'block';
+                }}
+              />
+              <div className="preview-screen" style={{ display: 'none' }}>
+                <div className="preview-chart-area">
+                  <div className="preview-chart-lines"></div>
+                </div>
+                <div className="preview-panel">
+                  <div className="preview-panel-item"></div>
+                  <div className="preview-panel-item"></div>
+                </div>
               </div>
-              <div className="preview-panel">
-                <div className="preview-panel-item"></div>
-                <div className="preview-panel-item"></div>
+            </div>
+            <div className="preview-features">
+              <div className="preview-feature-item">
+                <span className="preview-feature-icon">📊</span>
+                <div className="preview-feature-text">
+                  <h4>Advanced Charting</h4>
+                  <p>TradingView integration with 100+ indicators</p>
+                </div>
+              </div>
+              <div className="preview-feature-item">
+                <span className="preview-feature-icon">⚡</span>
+                <div className="preview-feature-text">
+                  <h4>Real-Time Data</h4>
+                  <p>Live order book and trade execution</p>
+                </div>
+              </div>
+              <div className="preview-feature-item">
+                <span className="preview-feature-icon">🎯</span>
+                <div className="preview-feature-text">
+                  <h4>Multiple Order Types</h4>
+                  <p>Market, limit, stop-loss, and more</p>
+                </div>
               </div>
             </div>
           </div>
@@ -345,7 +387,7 @@ function Intro() {
           <h2 className="cta-headline">Start Trading Today</h2>
           <p className="cta-subheadline">Join thousands of traders worldwide</p>
           <div className="cta-buttons">
-            <button className="btn-cta-primary" onClick={() => window.location.href = '/signup'}>Get Started</button>
+            <button className="btn-cta-primary" onClick={() => navigate('/signup')}>Get Started</button>
             <button className="btn-cta-secondary" onClick={() => window.location.href = '#features'}>Explore Features</button>
           </div>
         </div>
@@ -388,47 +430,5 @@ function Intro() {
     </div>
   );
 }
-
-// Sparkline Chart Component
-const Sparkline = ({ data, positive }) => {
-  if (!data || data.length === 0) return null;
-
-  const width = 300;
-  const height = 80;
-  const padding = 5;
-
-  const min = Math.min(...data);
-  const max = Math.max(...data);
-  const range = max - min || 1;
-
-  const points = data.map((value, index) => {
-    const x = (index / (data.length - 1)) * (width - padding * 2) + padding;
-    const y = height - padding - ((value - min) / range) * (height - padding * 2);
-    return `${x},${y}`;
-  }).join(' ');
-
-  const pathD = `M ${points}`;
-
-  return (
-    <svg width="100%" height="100%" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
-      <defs>
-        <linearGradient id={`gradient-${positive ? 'positive' : 'negative'}`} x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor={positive ? "#10b981" : "#ef4444"} stopOpacity="0.3" />
-          <stop offset="100%" stopColor={positive ? "#10b981" : "#ef4444"} stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <path
-        d={`${pathD} L ${width - padding},${height} L ${padding},${height} Z`}
-        fill={`url(#gradient-${positive ? 'positive' : 'negative'})`}
-      />
-      <polyline
-        points={points}
-        fill="none"
-        stroke={positive ? "#10b981" : "#ef4444"}
-        strokeWidth="2"
-      />
-    </svg>
-  );
-};
 
 export default Intro;

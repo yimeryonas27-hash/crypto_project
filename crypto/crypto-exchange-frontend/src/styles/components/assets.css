@@ -58,6 +58,46 @@
   color: var(--cyan);
 }
 
+.ap-header-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.ap-action-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  background: linear-gradient(135deg, rgba(58,111,247,0.3), rgba(0,255,224,0.15));
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(58,111,247,0.6);
+  border-radius: 10px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.ap-action-btn::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+  transition: left 0.5s;
+}
+
+.ap-action-btn:hover::before { left: 100%; }
+
+.ap-action-btn:hover {
+  border-color: var(--cyan);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(58,111,247,0.4);
+}
+
 .ap-total {
   display: flex;
   flex-direction: column;
@@ -193,31 +233,41 @@
 /* ── DONUT CHART ── */
 .donut-wrap {
   display: flex;
-  gap: 20px;
-  align-items: center;
+  gap: 12px;
+  align-items: flex-start;
+  overflow: hidden;
+  width: 100%;
+}
+
+.donut-wrap canvas {
+  width: 130px !important;
+  height: 130px !important;
+  flex-shrink: 0;
 }
 
 .donut-legend {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 3px;
   flex: 1;
+  overflow: hidden;
+  min-width: 0;
 }
 
 .dl-item {
   display: grid;
-  grid-template-columns: 12px 1fr auto;
-  gap: 8px;
+  grid-template-columns: 8px 1fr auto;
+  gap: 6px;
   align-items: center;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
+  font-size: 9px;
 }
 
 .dl-dot {
-  width: 12px;
-  height: 12px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  box-shadow: 0 0 8px currentColor;
+  box-shadow: 0 0 6px currentColor;
+  flex-shrink: 0;
 }
 
 .dl-sym {
@@ -232,7 +282,7 @@
 /* ── PERFORMANCE CHART ── */
 .perf-chart-wrap {
   position: relative;
-  height: 120px;
+  height: 220px;
 }
 
 .perf-chart-wrap canvas {
@@ -595,33 +645,41 @@
 }
 
 .at-btn.deposit {
-  border-color: rgba(0, 255, 136, 0.3);
-  color: var(--green);
+  background: linear-gradient(135deg, rgba(0,255,136,0.3), rgba(0,200,100,0.2));
+  border-color: rgba(0,255,136,0.5);
+  color: #fff;
 }
 
 .at-btn.deposit:hover {
-  background: rgba(0, 255, 136, 0.1);
+  background: linear-gradient(135deg, rgba(0,255,136,0.5), rgba(0,200,100,0.35));
   border-color: var(--green);
+  box-shadow: 0 0 14px rgba(0,255,136,0.4);
+  transform: translateY(-1px);
 }
 
 .at-btn.withdraw {
-  border-color: rgba(239, 68, 68, 0.3);
-  color: var(--red);
+  background: linear-gradient(135deg, rgba(239,68,68,0.3), rgba(200,40,40,0.2));
+  border-color: rgba(239,68,68,0.5);
+  color: #fff;
 }
 
 .at-btn.withdraw:hover {
-  background: rgba(239, 68, 68, 0.1);
+  background: linear-gradient(135deg, rgba(239,68,68,0.5), rgba(200,40,40,0.35));
   border-color: var(--red);
+  box-shadow: 0 0 14px rgba(239,68,68,0.4);
+  transform: translateY(-1px);
 }
 
 .at-btn.trade {
-  border-color: rgba(0, 245, 255, 0.3);
-  color: var(--cyan);
+  background: linear-gradient(135deg, #3a6ff7, #00ffe0);
+  border-color: transparent;
+  color: #fff;
 }
 
 .at-btn.trade:hover {
-  background: var(--cyan3);
-  border-color: var(--cyan);
+  background: linear-gradient(135deg, #5585ff, #33ffea);
+  box-shadow: 0 0 18px rgba(58,111,247,0.5);
+  transform: translateY(-1px);
 }
 
 /* ── STATUS BAR ── */

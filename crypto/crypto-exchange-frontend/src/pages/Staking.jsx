@@ -1,11 +1,23 @@
 import React, { useState } from 'react';
 import { formatPrice, formatAmount } from '../utils/formatters';
+import { useNotifications } from '../context/NotificationContext';
 
 const Staking = () => {
+  const { addNotification } = useNotifications();
   const [activeTab, setActiveTab] = useState('available');
   const [selectedStake, setSelectedStake] = useState(null);
   const [showStakeModal, setShowStakeModal] = useState(false);
   const [stakeAmount, setStakeAmount] = useState('');
+
+  // Mock wallet balances - now with setter
+  const [walletBalances, setWalletBalances] = useState({
+    ETH: 10.5,
+    SOL: 250,
+    ADA: 5000,
+    DOT: 150,
+    AVAX: 80,
+    MATIC: 2500
+  });
 
   // Mock staking opportunities
   const stakingPools = [
@@ -77,8 +89,8 @@ const Staking = () => {
     },
   ];
 
-  // Mock active stakes
-  const activeStakes = [
+  // Active stakes state - now dynamic
+  const [activeStakes, setActiveStakes] = useState([
     { 
       id: 'STK-001', 
       asset: 'ETH', 
@@ -87,7 +99,8 @@ const Staking = () => {
       startDate: '2024-02-15',
       endDate: 'Flexible',
       earned: 0.0234,
-      status: 'Active'
+      status: 'Active',
+      poolId: 1
     },
     { 
       id: 'STK-002', 
@@ -97,7 +110,8 @@ const Staking = () => {
       startDate: '2024-03-01',
       endDate: '2024-03-31',
       earned: 0.8945,
-      status: 'Active'
+      status: 'Active',
+      poolId: 2
     },
     { 
       id: 'STK-003', 
@@ -107,29 +121,167 @@ const Staking = () => {
       startDate: '2024-01-20',
       endDate: '2024-04-20',
       earned: 6.234,
-      status: 'Active'
+      status: 'Active',
+      poolId: 4
     },
-  ];
+  ]);
+
+  // Calculate totals dynamically
+  const prices = { ETH: 3541.20, SOL: 172.85, DOT: 7.45, ADA: 0.65, AVAX: 42.30, MATIC: 1.15 };
 
   const totalStaked = activeStakes.reduce((sum, stake) => {
-    const prices = { ETH: 3541.20, SOL: 172.85, DOT: 7.45 };
     return sum + (stake.amount * (prices[stake.asset] || 0));
   }, 0);
 
   const totalEarned = activeStakes.reduce((sum, stake) => {
-    const prices = { ETH: 3541.20, SOL: 172.85, DOT: 7.45 };
     return sum + (stake.earned * (prices[stake.asset] || 0));
   }, 0);
 
   const handleStake = (pool) => {
     setSelectedStake(pool);
+    setStakeAmount('');
     setShowStakeModal(true);
   };
 
+  const handleMaxAmount = () => {
+    if (selectedStake) {
+      const available = walletBalances[selectedStake.asset] || 0;
+      setStakeAmount(available.toString());
+    }
+  };
+
   const handleConfirmStake = () => {
-    console.log('Staking:', stakeAmount, selectedStake.asset);
+    const amount = parseFloat(stakeAmount);
+    
+    // Validation
+    if (!stakeAmount || amount <= 0 || isNaN(amount)) {
+      addNotification('error', 'Please enter a valid amount');
+      return;
+    }
+
+    // Soft warning for minimum stake (not blocking)
+    if (amount < selectedStake.minStake) {
+      addNotification('warning', `Recommended minimum: ${selectedStake.minStake} ${selectedStake.asset}. Proceeding with ${amount} ${selectedStake.asset}.`);
+    }
+
+    const available = walletBalances[selectedStake.asset] || 0;
+    if (amount > available) {
+      addNotification('error', `Insufficient balance. Available: ${available} ${selectedStake.asset}`);
+      return;
+    }
+
+    // Generate new stake ID
+    const newStakeId = `STK-${String(activeStakes.length + 1).padStart(3, '0')}`;
+    
+    // Calculate end date based on duration
+    const startDate = new Date().toISOString().split('T')[0];
+    let endDate = 'Flexible';
+    
+    if (selectedStake.duration !== 'Flexible') {
+      const durationMatch = selectedStake.duration.match(/(\d+)/);
+      if (durationMatch) {
+        const days = parseInt(durationMatch[1]);
+        const end = new Date();
+        end.setDate(end.getDate() + days);
+        endDate = end.toISOString().split('T')[0];
+      }
+    }
+
+    // Create new stake
+    const newStake = {
+      id: newStakeId,
+      asset: selectedStake.asset,
+      amount: amount,
+      apy: selectedStake.apy,
+      startDate: startDate,
+      endDate: endDate,
+      earned: 0,
+      status: 'Active',
+      poolId: selectedStake.id
+    };
+
+    console.log('Creating new stake:', newStake);
+
+    // Add to active stakes
+    setActiveStakes(prevStakes => [...prevStakes, newStake]);
+
+    // Update wallet balance
+    setWalletBalances(prev => ({
+      ...prev,
+      [selectedStake.asset]: prev[selectedStake.asset] - amount
+    }));
+
+    addNotification('success', `Successfully staked ${amount} ${selectedStake.asset}!`);
+    
+    // Switch to My Stakes tab to show the new stake
+    setTimeout(() => {
+      setActiveTab('mystakes');
+    }, 500);
+    
     setShowStakeModal(false);
     setStakeAmount('');
+    setSelectedStake(null);
+  };
+
+  const handleQuickAmount = (percentage) => {
+    if (selectedStake) {
+      const available = walletBalances[selectedStake.asset] || 0;
+      const amount = (available * percentage / 100).toFixed(6);
+      setStakeAmount(amount);
+    }
+  };
+
+  const handleClaim = (stake) => {
+    if (stake.earned <= 0) {
+      addNotification('warning', 'No rewards to claim yet');
+      return;
+    }
+
+    addNotification('info', 'Processing claim...');
+    
+    setTimeout(() => {
+      // Update the stake to reset earned amount
+      setActiveStakes(prevStakes => 
+        prevStakes.map(s => 
+          s.id === stake.id ? { ...s, earned: 0 } : s
+        )
+      );
+      
+      // Update wallet balance
+      setWalletBalances(prev => ({
+        ...prev,
+        [stake.asset]: (prev[stake.asset] || 0) + stake.earned
+      }));
+      
+      addNotification('success', `Claimed ${stake.earned.toFixed(6)} ${stake.asset}!`);
+    }, 1000);
+  };
+
+  const handleUnstake = (stake) => {
+    if (stake.endDate !== 'Flexible') {
+      const endDate = new Date(stake.endDate);
+      const now = new Date();
+      if (now < endDate) {
+        addNotification('error', 'Cannot unstake before lock period ends');
+        return;
+      }
+    }
+
+    addNotification('info', 'Processing unstake...');
+    
+    setTimeout(() => {
+      // Remove stake from active stakes
+      setActiveStakes(prevStakes => prevStakes.filter(s => s.id !== stake.id));
+      
+      // Return staked amount + earned to wallet
+      const totalReturn = stake.amount + stake.earned;
+      setWalletBalances(prev => ({
+        ...prev,
+        [stake.asset]: (prev[stake.asset] || 0) + totalReturn
+      }));
+      
+      addNotification('success', `Unstaked ${stake.amount} ${stake.asset} + ${stake.earned.toFixed(6)} ${stake.asset} rewards!`);
+    }, 1000);
   };
 
   return (
@@ -227,53 +379,116 @@ const Staking = () => {
       {/* My Stakes */}
       {activeTab === 'mystakes' && (
         <div className="my-stakes-container">
-          <div className="stakes-table-container">
-            <table className="stakes-table">
-              <thead>
-                <tr>
-                  <th>Stake ID</th>
-                  <th>Asset</th>
-                  <th>Amount Staked</th>
-                  <th>APY</th>
-                  <th>Start Date</th>
-                  <th>End Date</th>
-                  <th>Earned</th>
-                  <th>Status</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {activeStakes.map(stake => (
-                  <tr key={stake.id}>
-                    <td className="stake-id">{stake.id}</td>
-                    <td className="stake-asset">{stake.asset}</td>
-                    <td className="stake-amount">
-                      {formatAmount(stake.amount)} {stake.asset}
-                    </td>
-                    <td className="stake-apy">{stake.apy}%</td>
-                    <td className="stake-date">{stake.startDate}</td>
-                    <td className="stake-date">{stake.endDate}</td>
-                    <td className="stake-earned positive">
-                      +{formatAmount(stake.earned)} {stake.asset}
-                    </td>
-                    <td>
-                      <span className={`status-badge ${stake.status.toLowerCase()}`}>
-                        {stake.status}
-                      </span>
-                    </td>
-                    <td>
-                      <div className="stake-actions">
-                        <button className="action-btn claim">Claim</button>
-                        {stake.endDate === 'Flexible' && (
-                          <button className="action-btn unstake">Unstake</button>
-                        )}
-                      </div>
-                    </td>
+          {activeStakes.length > 0 ? (
+            <div className="stakes-table-container">
+              <table className="stakes-table">
+                <thead>
+                  <tr>
+                    <th>Stake ID</th>
+                    <th>Asset</th>
+                    <th>Amount Staked</th>
+                    <th>APY</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Earned</th>
+                    <th>Status</th>
+                    <th>Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {activeStakes.map(stake => (
+                    <tr key={stake.id}>
+                      <td className="stake-id">{stake.id}</td>
+                      <td className="stake-asset">{stake.asset}</td>
+                      <td className="stake-amount">
+                        {formatAmount(stake.amount)} {stake.asset}
+                      </td>
+                      <td className="stake-apy">{stake.apy}%</td>
+                      <td className="stake-date">{stake.startDate}</td>
+                      <td className="stake-date">{stake.endDate}</td>
+                      <td className="stake-earned positive">
+                        +{formatAmount(stake.earned)} {stake.asset}
+                      </td>
+                      <td>
+                        <span className={`status-badge ${stake.status.toLowerCase()}`}>
+                          {stake.status}
+                        </span>
+                      </td>
+                      <td>
+                        <div className="stake-actions">
+                          <button 
+                            className="action-btn claim"
+                            onClick={() => handleClaim(stake)}
+                            disabled={stake.earned <= 0}
+                          >
+                            Claim
+                          </button>
+                          {stake.endDate === 'Flexible' && (
+                            <button 
+                              className="action-btn unstake"
+                              onClick={() => handleUnstake(stake)}
+                            >
+                              Unstake
+                            </button>
+                          )}
+                          {stake.endDate !== 'Flexible' && new Date(stake.endDate) <= new Date() && (
+                            <button 
+                              className="action-btn unstake"
+                              onClick={() => handleUnstake(stake)}
+                            >
+                              Unstake
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div style={{
+              textAlign: 'center',
+              padding: '60px 20px',
+              background: 'rgba(15, 20, 35, 0.6)',
+              borderRadius: '16px',
+              border: '1px solid rgba(58, 111, 247, 0.2)'
+            }}>
+              <div style={{
+                fontSize: '48px',
+                marginBottom: '20px',
+                opacity: 0.5
+              }}>📊</div>
+              <h3 style={{
+                fontSize: '24px',
+                fontWeight: '700',
+                color: '#ffffff',
+                marginBottom: '10px'
+              }}>No Active Stakes</h3>
+              <p style={{
+                fontSize: '16px',
+                color: 'rgba(255, 255, 255, 0.6)',
+                marginBottom: '30px'
+              }}>Start staking your crypto to earn rewards</p>
+              <button 
+                onClick={() => setActiveTab('available')}
+                style={{
+                  padding: '12px 32px',
+                  background: 'linear-gradient(135deg, #3a6ff7, #00ffe0)',
+                  border: 'none',
+                  borderRadius: '12px',
+                  color: '#ffffff',
+                  fontSize: '16px',
+                  fontWeight: '700',
+                  cursor: 'pointer',
+                  textTransform: 'uppercase',
+                  letterSpacing: '1px'
+                }}
+              >
+                View Available Pools
+              </button>
+            </div>
+          )}
         </div>
       )}
 
@@ -313,6 +528,119 @@ const Staking = () => {
 
                 <div className="form-group">
                   <label>Amount to Stake</label>
+                  
+                  {/* Quick percentage buttons */}
+                  <div style={{
+                    display: 'flex',
+                    gap: '8px',
+                    marginBottom: '12px'
+                  }}>
+                    <button 
+                      type="button"
+                      onClick={() => handleQuickAmount(25)}
+                      style={{
+                        flex: 1,
+                        padding: '8px',
+                        background: 'rgba(58, 111, 247, 0.15)',
+                        border: '1px solid rgba(58, 111, 247, 0.3)',
+                        borderRadius: '8px',
+                        color: '#3a6ff7',
+                        cursor: 'pointer',
+                        fontSize: '13px',
+                        fontWeight: '700',
+                        transition: 'all 0.3s'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.target.style.background = 'rgba(58, 111, 247, 0.25)';
+                        e.target.style.transform = 'translateY(-2px)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.target.style.background = 'rgba(58, 111, 247, 0.15)';
+                        e.target.style.transform = 'translateY(0)';
+                      }}
+                    >
+                      25%
+                    </button>
+                    <button 
+                      type="button"
+                      onClick={() => handleQuickAmount(50)}
+                      style={{
+                        flex: 1,
+                        padding: '8px',
+                        background: 'rgba(58, 111, 247, 0.15)',
+                        border: '1px solid rgba(58, 111, 247, 0.3)',
+                        borderRadius: '8px',
+                        color: '#3a6ff7',
+                        cursor: 'pointer',
+                        fontSize: '13px',
+                        fontWeight: '700',
+                        transition: 'all 0.3s'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.target.style.background = 'rgba(58, 111, 247, 0.25)';
+                        e.target.style.transform = 'translateY(-2px)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.target.style.background = 'rgba(58, 111, 247, 0.15)';
+                        e.target.style.transform = 'translateY(0)';
+                      }}
+                    >
+                      50%
+                    </button>
+                    <button 
+                      type="button"
+                      onClick={() => handleQuickAmount(75)}
+                      style={{
+                        flex: 1,
+                        padding: '8px',
+                        background: 'rgba(58, 111, 247, 0.15)',
+                        border: '1px solid rgba(58, 111, 247, 0.3)',
+                        borderRadius: '8px',
+                        color: '#3a6ff7',
+                        cursor: 'pointer',
+                        fontSize: '13px',
+                        fontWeight: '700',
+                        transition: 'all 0.3s'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.target.style.background = 'rgba(58, 111, 247, 0.25)';
+                        e.target.style.transform = 'translateY(-2px)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.target.style.background = 'rgba(58, 111, 247, 0.15)';
+                        e.target.style.transform = 'translateY(0)';
+                      }}
+                    >
+                      75%
+                    </button>
+                    <button 
+                      type="button"
+                      onClick={handleMaxAmount}
+                      style={{
+                        flex: 1,
+                        padding: '8px',
+                        background: 'linear-gradient(135deg, rgba(58, 111, 247, 0.2), rgba(0, 255, 224, 0.2))',
+                        border: '1px solid rgba(58, 111, 247, 0.4)',
+                        borderRadius: '8px',
+                        color: '#00ffe0',
+                        cursor: 'pointer',
+                        fontSize: '13px',
+                        fontWeight: '700',
+                        transition: 'all 0.3s'
+                      }}
+                      onMouseEnter={(e) => {
+                        e.target.style.background = 'linear-gradient(135deg, rgba(58, 111, 247, 0.3), rgba(0, 255, 224, 0.3))';
+                        e.target.style.transform = 'translateY(-2px)';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.target.style.background = 'linear-gradient(135deg, rgba(58, 111, 247, 0.2), rgba(0, 255, 224, 0.2))';
+                        e.target.style.transform = 'translateY(0)';
+                      }}
+                    >
+                      MAX
+                    </button>
+                  </div>
+
                   <div className="amount-input-group">
                     <input
                       type="number"
@@ -320,11 +648,20 @@ const Staking = () => {
                       value={stakeAmount}
                       onChange={(e) => setStakeAmount(e.target.value)}
                       className="amount-input"
+                      step="any"
+                      min="0"
                     />
                     <span className="input-suffix">{selectedStake.asset}</span>
                   </div>
                   <div className="balance-info">
-                    Available: 10.5 {selectedStake.asset}
+                    Available: {walletBalances[selectedStake.asset] || 0} {selectedStake.asset}
+                    <span style={{ 
+                      marginLeft: '10px', 
+                      color: 'rgba(255, 255, 255, 0.5)',
+                      fontSize: '11px'
+                    }}>
+                      • Recommended min: {selectedStake.minStake} {selectedStake.asset}
+                    </span>
                   </div>
                 </div>
 
@@ -353,11 +690,21 @@ const Staking = () => {
                 </div>
 
                 <button 
-                  className="confirm-stake-btn"
-                  onClick={handleConfirmStake}
-                  disabled={!stakeAmount || parseFloat(stakeAmount) < selectedStake.minStake}
+                  className={`confirm-stake-btn ${stakeAmount && parseFloat(stakeAmount) > 0 ? 'active' : ''}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    console.log('Button clicked!');
+                    console.log('Stake amount:', stakeAmount);
+                    console.log('Parsed amount:', parseFloat(stakeAmount));
+                    handleConfirmStake();
+                  }}
+                  disabled={!stakeAmount || parseFloat(stakeAmount) <= 0}
+                  type="button"
                 >
-                  Confirm Stake
+                  {!stakeAmount || parseFloat(stakeAmount) <= 0
+                    ? 'ENTER AMOUNT TO STAKE' 
+                    : 'CONFIRM STAKE'
+                  }
                 </button>
               </div>
             </div>

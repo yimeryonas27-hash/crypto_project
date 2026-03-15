@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useUser } from "../context/UserContext";
 import "../styles/components/auth.css";
 
 function Login() {
@@ -10,6 +11,7 @@ function Login() {
   const [loading, setLoading] = useState(false);
   const [emailError, setEmailError] = useState("");
   const navigate = useNavigate();
+  const { loginUser } = useUser();
 
   const validateEmail = (email) => {
     // RFC 5322 compliant email regex
@@ -19,17 +21,32 @@ function Login() {
 
   const verifyEmailExists = async (email) => {
     try {
+      // Check if API key is configured
+      const apiKey = "YOUR_API_KEY"; // Replace with actual key or use environment variable
+      
+      // If no API key is set, skip verification and allow the email
+      if (apiKey === "YOUR_API_KEY" || !apiKey) {
+        console.log("Email verification skipped - no API key configured");
+        return true; // Allow email to pass
+      }
+
       // Using Abstract API for email verification
       const response = await fetch(
-        `https://emailvalidation.abstractapi.com/v1/?api_key=YOUR_API_KEY&email=${encodeURIComponent(email)}`
+        `https://emailvalidation.abstractapi.com/v1/?api_key=${apiKey}&email=${encodeURIComponent(email)}`
       );
+      
+      if (!response.ok) {
+        console.log("Email verification API error, allowing email");
+        return true; // If API fails, allow the email
+      }
+
       const data = await response.json();
       
       // Check if email is deliverable
       return data.deliverability === "DELIVERABLE" && data.is_valid_format.value && !data.is_disposable_email.value;
     } catch (error) {
       console.error('Email verification error:', error);
-      // If API fails, fall back to basic validation
+      // If API fails, allow the email to pass
       return true;
     }
   };
@@ -121,16 +138,13 @@ function Login() {
       return;
     }
 
-    // Verify if email actually exists
-    setError("Verifying email address...");
+    // Verify if email actually exists (optional - only if API key is configured)
     const emailExists = await verifyEmailExists(email);
     if (!emailExists) {
       setError("This email address does not exist or is not deliverable. Please check and try again.");
       setLoading(false);
       return;
     }
-
-    setError(""); // Clear verification message
 
     // Password validation
     if (password.length < 6) {
@@ -144,6 +158,7 @@ function Login() {
       // Store auth token (in real app, this would come from backend)
       localStorage.setItem("authToken", "demo-token-" + Date.now());
       localStorage.setItem("userEmail", email);
+      loginUser(email);
       
       if (rememberMe) {
         localStorage.setItem("rememberMe", "true");
