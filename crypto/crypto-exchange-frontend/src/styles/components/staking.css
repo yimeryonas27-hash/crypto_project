@@ -883,3 +883,126 @@
   transform: none !important;
   box-shadow: none !important;
 }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 1280px) {
+  .staking-pools-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .staking-summary {
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 1024px) {
+  .staking-pools-grid {
+    grid-template-columns: 1fr;
+    max-width: 600px;
+  }
+  .staking-tab {
+    padding: 1rem 1.5rem;
+    font-size: 0.9375rem;
+  }
+  .my-stakes-container {
+    padding: 1.5rem;
+  }
+}
+
+
+/* ══════════════════════════════════════════════
+   STAKING PAGE RESPONSIVE
+   ══════════════════════════════════════════════ */
+
+@media (max-width: 1280px) {
+  .staking-pools-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+  .staking-summary {
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 1024px) {
+  .staking-pools-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .my-stakes-container {
+    padding: 1.5rem;
+  }
+  .stakes-table th,
+  .stakes-table td {
+    padding: 1rem 0.75rem;
+    font-size: 0.875rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .staking-header {
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .staking-summary {
+    grid-template-columns: 1fr 1fr;
+  }
+  .staking-tabs {
+    gap: 0.5rem;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+  .staking-tab {
+    padding: 0.875rem 1.25rem;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+  .staking-pools-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .my-stakes-container {
+    padding: 1rem;
+    border-radius: 16px;
+  }
+  .stakes-table {
+    min-width: 600px;
+  }
+  .rewards-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .stake-actions {
+    flex-direction: row;
+    gap: 0.5rem;
+  }
+  .action-btn {
+    padding: 0.5rem 0.875rem;
+    font-size: 0.8125rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .staking-summary {
+    grid-template-columns: 1fr;
+  }
+  .rewards-grid {
+    grid-template-columns: 1fr;
+  }
+  .apy-value {
+    font-size: 1.5rem;
+  }
+  .pool-name {
+    font-size: 0.8125rem;
+  }
+}
+
+/* ── MOBILE ≤600px ── */
+@media (max-width: 600px) {
+  .staking-summary { grid-template-columns: 1fr 1fr !important; gap: 8px; }
+  .rewards-grid { grid-template-columns: 1fr !important; }
+  .staking-pools { overflow-x: hidden; }
+  .pool-card { padding: 12px; }
+  .pool-header { flex-direction: column; gap: 8px; }
+  .action-btn { width: 100%; justify-content: center; }
+  .apy-value { font-size: 1.4rem; }
+}

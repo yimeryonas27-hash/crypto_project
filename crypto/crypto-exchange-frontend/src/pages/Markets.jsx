@@ -1,5 +1,6 @@
 ﻿import { useState, useEffect, useRef } from 'react';
 import { useNotifications } from '../context/NotificationContext';
+import { useLanguage } from '../context/LanguageContext';
 import '../styles/components/markets.css';
 
 const COINS = [
@@ -73,6 +74,7 @@ const Sparkline = ({ data, color }) => {
 
 const Markets = () => {
   const { addNotification } = useNotifications();
+  const { t } = useLanguage();
   const [filtered, setFiltered] = useState([...COINS]);
   const [tagFilter, setTagFilter] = useState('all');
   const [selectedSym, setSelectedSym] = useState(null);
@@ -245,12 +247,12 @@ const Markets = () => {
             <svg className="search-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
             </svg>
-            <input type="text" placeholder="Search coins…" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+            <input type="text" placeholder={t('searchCoins')} value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
           </div>
           <div className="hero-filters">
-            {['all','layer1','defi','nft','stable'].map(t => (
-              <button key={t} className={'hf-btn' + (tagFilter === t ? ' on' : '')} onClick={() => setTagFilter(t)}>
-                {t === 'all' ? 'All' : t === 'layer1' ? 'Layer 1' : t.charAt(0).toUpperCase() + t.slice(1)}
+            {['all','layer1','defi','nft','stable'].map(tag => (
+              <button key={tag} className={'hf-btn' + (tagFilter === tag ? ' on' : '')} onClick={() => setTagFilter(tag)}>
+                {tag === 'all' ? t('all') : tag === 'layer1' ? 'Layer 1' : tag.charAt(0).toUpperCase() + tag.slice(1)}
               </button>
             ))}
           </div>
@@ -393,7 +395,7 @@ const Markets = () => {
           {/* Trending */}
           <div className="small-panel">
             <div className="sp-hd">
-              <div className="sp-title"><div className="live-dot" />Trending</div>
+              <div className="sp-title"><div className="live-dot" />{t('trending')}</div>
               <div className="sp-right">LAST 24H</div>
             </div>
             {TRENDING.map((c, i) => (
@@ -431,8 +433,8 @@ const Markets = () => {
           {/* Gainers / Losers */}
           <div className="small-panel">
             <div className="gl-tabs">
-              <div className={'gl-tab' + (glMode === 'g' ? ' ong' : '')} onClick={() => setGlMode('g')}>🚀 GAINERS</div>
-              <div className={'gl-tab' + (glMode === 'l' ? ' onl' : '')} onClick={() => setGlMode('l')}>📉 LOSERS</div>
+              <div className={'gl-tab' + (glMode === 'g' ? ' ong' : '')} onClick={() => setGlMode('g')}>🚀 {t('gainers').toUpperCase()}</div>
+              <div className={'gl-tab' + (glMode === 'l' ? ' onl' : '')} onClick={() => setGlMode('l')}>📉 {t('losers').toUpperCase()}</div>
             </div>
             {sortedForGL.slice(0, 5).map(c => (
               <div key={c.sym} className="gl-item" onClick={() => setSelectedSym(c.sym)}>

@@ -1,9 +1,11 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useLanguage } from '../../context/LanguageContext';
 import '../../styles/components/watchlist-activity.css';
 
 const RecentActivity = () => {
   const navigate = useNavigate();
+  const { t } = useLanguage();
 
   // Mock transaction data - in real app, fetch from API
   const recentTransactions = [
@@ -61,30 +63,31 @@ const RecentActivity = () => {
 
   const getTimeAgo = (timestamp) => {
     const seconds = Math.floor((new Date() - timestamp) / 1000);
-    
-    if (seconds < 60) return `${seconds} sec ago`;
-    if (seconds < 3600) return `${Math.floor(seconds / 60)} min ago`;
-    if (seconds < 86400) return `${Math.floor(seconds / 3600)} hour${Math.floor(seconds / 3600) > 1 ? 's' : ''} ago`;
-    return `${Math.floor(seconds / 86400)} day${Math.floor(seconds / 86400) > 1 ? 's' : ''} ago`;
+    if (seconds < 60) return `${seconds} ${t('secAgo')}`;
+    if (seconds < 3600) return `${Math.floor(seconds / 60)} ${t('minAgo')}`;
+    const h = Math.floor(seconds / 3600);
+    if (seconds < 86400) return `${h} ${h > 1 ? t('hoursAgo') : t('hourAgo')}`;
+    const d = Math.floor(seconds / 86400);
+    return `${d} ${d > 1 ? t('daysAgo') : t('dayAgo')}`;
   };
 
   const getTypeLabel = (type) => {
     const labels = {
-      deposit: 'Deposit',
-      send: 'Sent',
-      buy: 'Bought',
-      withdraw: 'Withdraw',
-      swap: 'Swapped',
-      sell: 'Sold'
+      deposit: t('txDeposit'),
+      send: t('txSent'),
+      buy: t('txBought'),
+      withdraw: t('txWithdraw'),
+      swap: t('txSwapped'),
+      sell: t('txSold')
     };
     return labels[type] || type;
   };
 
   const getStatusBadge = (status) => {
     const badges = {
-      completed: { label: 'Completed', class: 'status-completed' },
-      pending: { label: 'Pending', class: 'status-pending' },
-      failed: { label: 'Failed', class: 'status-failed' }
+      completed: { label: t('completed'), class: 'status-completed' },
+      pending: { label: t('pending'), class: 'status-pending' },
+      failed: { label: t('failed'), class: 'status-failed' }
     };
     return badges[status] || { label: status, class: '' };
   };
@@ -92,21 +95,21 @@ const RecentActivity = () => {
   return (
     <div className="recent-activity-card">
       <div className="activity-header">
-        <h3>Recent Activity</h3>
+        <h3>{t('recentActivity')}</h3>
         <button 
           className="btn-view-all"
           onClick={() => navigate('/history')}
         >
-          View All →
+          {t('viewAll')} →
         </button>
       </div>
 
       {recentTransactions.length === 0 ? (
         <div className="activity-empty">
           <div className="empty-icon">📜</div>
-          <p>No recent activity</p>
+          <p>{t('noRecentActivity')}</p>
           <button className="btn-start-trading" onClick={() => navigate('/trade')}>
-            Start Trading
+            {t('startTrading')}
           </button>
         </div>
       ) : (
@@ -155,7 +158,7 @@ const RecentActivity = () => {
           className="btn-full-history"
           onClick={() => navigate('/history')}
         >
-          View Full History
+          {t('viewFullHistory')}
         </button>
       </div>
     </div>

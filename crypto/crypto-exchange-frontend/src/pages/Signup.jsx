@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/components/auth.css";
+import PasswordStrength, { getPasswordScore } from "../components/common/PasswordStrength";
+import { useLanguage } from "../context/LanguageContext";
 
 function Signup() {
+  const { t } = useLanguage();
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -10,6 +13,8 @@ function Signup() {
     confirmPassword: "",
   });
   const [agreeTerms, setAgreeTerms] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [emailError, setEmailError] = useState("");
@@ -104,9 +109,7 @@ function Signup() {
   };
 
   const validatePassword = (password) => {
-    // Password must be at least 8 characters and contain at least one letter and one number
-    const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*#?&]{8,}$/;
-    return passwordRegex.test(password);
+    return getPasswordScore(password).score >= 3;
   };
 
   const handleChange = (e) => {
@@ -183,7 +186,7 @@ function Signup() {
 
     // Password strength validation
     if (!validatePassword(formData.password)) {
-      setError("Password must be at least 8 characters and contain both letters and numbers");
+      setError("Password is too weak. Please meet all requirements.");
       setLoading(false);
       return;
     }
@@ -215,6 +218,13 @@ function Signup() {
 
   return (
     <div className="auth-page">
+      <a href="/intro" className="auth-back-btn" aria-label="Back to home">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M19 12H5"/>
+          <path d="M12 19l-7-7 7-7"/>
+        </svg>
+        <span>Back</span>
+      </a>
       <div className="auth-container">
         {/* Left Side - Branding */}
         <div className="auth-branding">
@@ -245,8 +255,8 @@ function Signup() {
         {/* Right Side - Signup Form */}
         <div className="auth-form-container">
           <div className="auth-form-wrapper">
-            <h2 className="form-title">Create Account</h2>
-            <p className="form-subtitle">Sign up to start trading</p>
+            <h2 className="form-title">{t('signUp')}</h2>
+            <p className="form-subtitle">{t('signUpSubtitle')}</p>
 
             {error && (
               <div className="error-message">
@@ -257,28 +267,28 @@ function Signup() {
 
             <form onSubmit={handleSubmit} className="auth-form">
               <div className="form-group">
-                <label htmlFor="fullName">Full Name</label>
+                <label htmlFor="fullName">{t('fullName')}</label>
                 <input
                   type="text"
                   id="fullName"
                   name="fullName"
                   value={formData.fullName}
                   onChange={handleChange}
-                  placeholder="Enter your full name"
+                  placeholder={t('enterFullName')}
                   className="form-input"
                   autoComplete="name"
                 />
               </div>
 
               <div className="form-group">
-                <label htmlFor="email">Email Address</label>
+                <label htmlFor="email">{t('emailAddress')}</label>
                 <input
                   type="email"
                   id="email"
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
-                  placeholder="Enter your email"
+                  placeholder={t('enterEmail')}
                   className={`form-input ${emailError ? 'input-error' : ''}`}
                   autoComplete="email"
                 />
@@ -286,36 +296,51 @@ function Signup() {
               </div>
 
               <div className="form-group">
-                <label htmlFor="password">Password</label>
-                <input
-                  type="password"
-                  id="password"
-                  name="password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  placeholder="Create a password"
-                  className={`form-input ${passwordError ? 'input-error' : ''}`}
-                  autoComplete="new-password"
-                />
-                {passwordError ? (
-                  <small className="form-error">{passwordError}</small>
-                ) : (
-                  <small className="form-hint">Must be at least 8 characters with letters and numbers</small>
-                )}
+                <label htmlFor="password">{t('password')}</label>
+                <div className="input-password-wrap">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    id="password" name="password"
+                    value={formData.password}
+                    onChange={handleChange}
+                    placeholder="Create a password"
+                    className={`form-input ${passwordError ? 'input-error' : ''}`}
+                    autoComplete="new-password"
+                  />
+                  <button type="button" className="password-toggle" onClick={() => setShowPassword(v => !v)}>
+                    {showPassword
+                      ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                      : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    }
+                  </button>
+                </div>
+                <PasswordStrength password={formData.password} />
               </div>
 
               <div className="form-group">
-                <label htmlFor="confirmPassword">Confirm Password</label>
-                <input
-                  type="password"
-                  id="confirmPassword"
-                  name="confirmPassword"
-                  value={formData.confirmPassword}
-                  onChange={handleChange}
-                  placeholder="Confirm your password"
-                  className="form-input"
-                  autoComplete="new-password"
-                />
+                <label htmlFor="confirmPassword">{t('confirmPassword')}</label>
+                <div className="input-password-wrap">
+                  <input
+                    type={showConfirmPassword ? "text" : "password"}
+                    id="confirmPassword" name="confirmPassword"
+                    value={formData.confirmPassword}
+                    onChange={handleChange}
+                    placeholder="Confirm your password"
+                    className={`form-input ${formData.confirmPassword && formData.confirmPassword !== formData.password ? 'input-error' : ''}`}
+                    autoComplete="new-password"
+                  />
+                  <button type="button" className="password-toggle" onClick={() => setShowConfirmPassword(v => !v)}>
+                    {showConfirmPassword
+                      ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                      : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    }
+                  </button>
+                </div>
+                {formData.confirmPassword && (
+                  <small style={{ color: formData.confirmPassword === formData.password ? '#00ffe0' : '#ef4444', fontSize: '12px', marginTop: '4px', display: 'block' }}>
+                    {formData.confirmPassword === formData.password ? '✓ Passwords match' : '✗ Passwords do not match'}
+                  </small>
+                )}
               </div>
 
               <div className="form-options">
@@ -330,7 +355,7 @@ function Signup() {
               </div>
 
               <button type="submit" className="btn-submit" disabled={loading}>
-                {loading ? "Creating account..." : "Create Account"}
+                {loading ? t('creatingAccount') : t('signUp')}
               </button>
             </form>
 
@@ -357,7 +382,7 @@ function Signup() {
             </div>
 
             <div className="form-footer">
-              Already have an account? <a href="/login" className="signup-link">Sign In</a>
+              {t('hasAccount')} <a href="/login" className="signup-link">{t('signIn')}</a>
             </div>
 
             <div className="back-to-home">

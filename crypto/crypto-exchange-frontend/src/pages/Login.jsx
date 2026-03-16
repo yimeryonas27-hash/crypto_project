@@ -1,17 +1,21 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useUser } from "../context/UserContext";
+import { useLanguage } from "../context/LanguageContext";
 import "../styles/components/auth.css";
+import PasswordStrength from "../components/common/PasswordStrength";
 
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [emailError, setEmailError] = useState("");
   const navigate = useNavigate();
   const { loginUser } = useUser();
+  const { t } = useLanguage();
 
   const validateEmail = (email) => {
     // RFC 5322 compliant email regex
@@ -172,6 +176,13 @@ function Login() {
 
   return (
     <div className="auth-page">
+      <a href="/intro" className="auth-back-btn" aria-label="Back to home">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M19 12H5"/>
+          <path d="M12 19l-7-7 7-7"/>
+        </svg>
+        <span>Back</span>
+      </a>
       <div className="auth-container">
         {/* Left Side - Branding */}
         <div className="auth-branding">
@@ -202,7 +213,7 @@ function Login() {
         {/* Right Side - Login Form */}
         <div className="auth-form-container">
           <div className="auth-form-wrapper">
-            <h2 className="form-title">Sign In</h2>
+            <h2 className="form-title">{t('signIn')}</h2>
             <p className="form-subtitle">Enter your credentials to access your account</p>
 
             {error && (
@@ -214,13 +225,13 @@ function Login() {
 
             <form onSubmit={handleSubmit} className="auth-form">
               <div className="form-group">
-                <label htmlFor="email">Email Address</label>
+                <label htmlFor="email">{t('emailAddress')}</label>
                 <input
                   type="email"
                   id="email"
                   value={email}
                   onChange={handleEmailChange}
-                  placeholder="Enter your email"
+                  placeholder={t('emailAddress')}
                   className={`form-input ${emailError ? 'input-error' : ''}`}
                   autoComplete="email"
                 />
@@ -228,16 +239,38 @@ function Login() {
               </div>
 
               <div className="form-group">
-                <label htmlFor="password">Password</label>
-                <input
-                  type="password"
-                  id="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
-                  className="form-input"
-                  autoComplete="current-password"
-                />
+                <label htmlFor="password">{t('password')}</label>
+                <div className="input-password-wrap">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    id="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={t('password')}
+                    className="form-input"
+                    autoComplete="current-password"
+                  />
+                  <button
+                    type="button"
+                    className="password-toggle"
+                    onClick={() => setShowPassword(v => !v)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? (
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                        <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                        <line x1="1" y1="1" x2="23" y2="23"/>
+                      </svg>
+                    ) : (
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                      </svg>
+                    )}
+                  </button>
+                </div>
+                <PasswordStrength password={password} showRules={false} />
               </div>
 
               <div className="form-options">
@@ -249,11 +282,11 @@ function Login() {
                   />
                   <span>Remember me</span>
                 </label>
-                <a href="#forgot" className="forgot-link">Forgot password?</a>
+                <a href="/forgot-password" className="forgot-link">{t('forgotPassword')}</a>
               </div>
 
               <button type="submit" className="btn-submit" disabled={loading}>
-                {loading ? "Signing in..." : "Sign In"}
+                {loading ? t('loading') : t('signIn')}
               </button>
             </form>
 
@@ -280,7 +313,7 @@ function Login() {
             </div>
 
             <div className="form-footer">
-              Don't have an account? <a href="/signup" className="signup-link">Sign Up</a>
+              {t('noAccount')} <a href="/signup" className="signup-link">{t('signUp')}</a>
             </div>
 
             <div className="back-to-home">

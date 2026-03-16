@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { formatPrice, formatAmount } from '../utils/formatters';
 import { useNotifications } from '../context/NotificationContext';
+import { useLanguage } from '../context/LanguageContext';
 
 const Staking = () => {
   const { addNotification } = useNotifications();
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState('available');
   const [selectedStake, setSelectedStake] = useState(null);
   const [showStakeModal, setShowStakeModal] = useState(false);
@@ -288,7 +290,7 @@ const Staking = () => {
     <main className="main-content">
       <div className="staking-header">
         <div>
-          <h1 className="page-title">Staking</h1>
+          <h1 className="page-title">{t('staking')}</h1>
           <p className="page-subtitle">Earn rewards by staking your crypto assets</p>
         </div>
         <div className="staking-summary">
@@ -313,13 +315,13 @@ const Staking = () => {
           className={`staking-tab ${activeTab === 'available' ? 'active' : ''}`}
           onClick={() => setActiveTab('available')}
         >
-          Available Pools
+          {t('availablePools')}
         </button>
         <button
           className={`staking-tab ${activeTab === 'mystakes' ? 'active' : ''}`}
           onClick={() => setActiveTab('mystakes')}
         >
-          My Stakes
+          {t('myStakes')}
         </button>
       </div>
 
@@ -369,7 +371,7 @@ const Staking = () => {
                 className="stake-btn"
                 onClick={() => handleStake(pool)}
               >
-                Stake Now
+                {t('stakeNow')}
               </button>
             </div>
           ))}
@@ -385,12 +387,12 @@ const Staking = () => {
                 <thead>
                   <tr>
                     <th>Stake ID</th>
-                    <th>Asset</th>
+                    <th>{t('asset')}</th>
                     <th>Amount Staked</th>
-                    <th>APY</th>
+                    <th>{t('apy')}</th>
                     <th>Start Date</th>
                     <th>End Date</th>
-                    <th>Earned</th>
+                    <th>{t('totalEarned')}</th>
                     <th>Status</th>
                     <th>Actions</th>
                   </tr>
@@ -421,14 +423,14 @@ const Staking = () => {
                             onClick={() => handleClaim(stake)}
                             disabled={stake.earned <= 0}
                           >
-                            Claim
+                            {t('rewards')}
                           </button>
                           {stake.endDate === 'Flexible' && (
                             <button 
                               className="action-btn unstake"
                               onClick={() => handleUnstake(stake)}
                             >
-                              Unstake
+                              {t('unstake')}
                             </button>
                           )}
                           {stake.endDate !== 'Flexible' && new Date(stake.endDate) <= new Date() && (
@@ -436,7 +438,7 @@ const Staking = () => {
                               className="action-btn unstake"
                               onClick={() => handleUnstake(stake)}
                             >
-                              Unstake
+                              {t('unstake')}
                             </button>
                           )}
                         </div>
@@ -464,12 +466,12 @@ const Staking = () => {
                 fontWeight: '700',
                 color: '#ffffff',
                 marginBottom: '10px'
-              }}>No Active Stakes</h3>
+              }}>{t('noActiveStakes')}</h3>
               <p style={{
                 fontSize: '16px',
                 color: 'rgba(255, 255, 255, 0.6)',
                 marginBottom: '30px'
-              }}>Start staking your crypto to earn rewards</p>
+              }}>{t('startStaking')}</p>
               <button 
                 onClick={() => setActiveTab('available')}
                 style={{
@@ -485,7 +487,7 @@ const Staking = () => {
                   letterSpacing: '1px'
                 }}
               >
-                View Available Pools
+                {t('viewAvailablePools')}
               </button>
             </div>
           )}
@@ -666,22 +668,22 @@ const Staking = () => {
                 </div>
 
                 <div className="estimated-rewards">
-                  <h4>Estimated Rewards</h4>
+                  <h4>{t('estimatedRewards')}</h4>
                   <div className="rewards-grid">
                     <div className="reward-item">
-                      <span className="reward-period">Daily</span>
+                      <span className="reward-period">{t('daily')}</span>
                       <span className="reward-amount">
                         {stakeAmount ? ((parseFloat(stakeAmount) * selectedStake.apy / 100) / 365).toFixed(6) : '0.000000'} {selectedStake.asset}
                       </span>
                     </div>
                     <div className="reward-item">
-                      <span className="reward-period">Monthly</span>
+                      <span className="reward-period">{t('monthly')}</span>
                       <span className="reward-amount">
                         {stakeAmount ? ((parseFloat(stakeAmount) * selectedStake.apy / 100) / 12).toFixed(6) : '0.000000'} {selectedStake.asset}
                       </span>
                     </div>
                     <div className="reward-item">
-                      <span className="reward-period">Yearly</span>
+                      <span className="reward-period">{t('yearly')}</span>
                       <span className="reward-amount">
                         {stakeAmount ? (parseFloat(stakeAmount) * selectedStake.apy / 100).toFixed(6) : '0.000000'} {selectedStake.asset}
                       </span>
@@ -702,8 +704,8 @@ const Staking = () => {
                   type="button"
                 >
                   {!stakeAmount || parseFloat(stakeAmount) <= 0
-                    ? 'ENTER AMOUNT TO STAKE' 
-                    : 'CONFIRM STAKE'
+                    ? t('enterAmount').toUpperCase()
+                    : t('confirmStake').toUpperCase()
                   }
                 </button>
               </div>

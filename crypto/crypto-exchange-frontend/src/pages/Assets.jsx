@@ -13,14 +13,7 @@ const ASSETS = [
   { rank: 5, sym: 'USDT', name: 'Tether', icon: '₮', bg: 'radial-gradient(circle,#26a17b,#16634b)', color: '#26a17b', cat: 'earn', qty: 84291, price: 1.0001, chg: 0.01, chg7: 0.02, staking: false, apy: 8.5 },
   { rank: 6, sym: 'LINK', name: 'Chainlink', icon: '⬡', bg: 'radial-gradient(circle,#3b82f6,#1d4ed8)', color: '#3b82f6', cat: 'spot', qty: 120.0, price: 14.82, chg: 2.88, chg7: 9.4, staking: false, apy: 0 },
   { rank: 7, sym: 'AVAX', name: 'Avalanche', icon: 'A', bg: 'radial-gradient(circle,#ff6060,#e84142)', color: '#e84142', cat: 'staking', qty: 80.0, price: 38.42, chg: 3.12, chg7: 15.4, staking: true, apy: 11.2 },
-  { rank: 8, sym: 'MATIC', name: 'Polygon', icon: '⬟', bg: 'radial-gradient(circle,#9b59f5,#7b2fe8)', color: '#9b59f5', cat: 'spot', qty: 5000, price: 0.88, chg: 1.55, chg7: 7.3, staking: false, apy: 0 },
-  { rank: 9, sym: 'ADA', name: 'Cardano', icon: '₳', bg: 'radial-gradient(circle,#0d47a1,#0033ad)', color: '#0033ad', cat: 'staking', qty: 1200, price: 0.45, chg: 1.23, chg7: 5.6, staking: true, apy: 5.5 },
-  { rank: 10, sym: 'DOGE', name: 'Dogecoin', icon: 'Ð', bg: 'radial-gradient(circle,#c2a633,#ba9f33)', color: '#ba9f33', cat: 'spot', qty: 15000, price: 0.082, chg: -1.45, chg7: -2.8, staking: false, apy: 0 },
-  { rank: 11, sym: 'DOT', name: 'Polkadot', icon: '●', bg: 'radial-gradient(circle,#e6007a,#c20061)', color: '#e6007a', cat: 'staking', qty: 250, price: 6.85, chg: 2.67, chg7: 11.2, staking: true, apy: 14.5 },
-  { rank: 12, sym: 'LTC', name: 'Litecoin', icon: 'Ł', bg: 'radial-gradient(circle,#b8b8b8,#838383)', color: '#838383', cat: 'spot', qty: 35, price: 72.40, chg: 0.89, chg7: 3.4, staking: false, apy: 0 },
-  { rank: 13, sym: 'UNI', name: 'Uniswap', icon: '🦄', bg: 'radial-gradient(circle,#ff007a,#e6006f)', color: '#ff007a', cat: 'spot', qty: 180, price: 8.25, chg: 3.45, chg7: 15.8, staking: false, apy: 0 },
-  { rank: 14, sym: 'ATOM', name: 'Cosmos', icon: '⚛', bg: 'radial-gradient(circle,#6f7390,#2e3148)', color: '#2e3148', cat: 'staking', qty: 420, price: 9.82, chg: 1.98, chg7: 8.9, staking: true, apy: 19.2 },
-  { rank: 15, sym: 'XRP', name: 'Ripple', icon: 'X', bg: 'radial-gradient(circle,#23292f,#000000)', color: '#23292f', cat: 'spot', qty: 8500, price: 0.52, chg: -0.67, chg7: 1.2, staking: false, apy: 0 },
+
 ];
 
 const Assets = () => {
@@ -340,7 +333,7 @@ const Assets = () => {
   };
 
   return (
-    <main className="main-content">
+    <div className="assets-page-wrapper">
       <div className="assets-page">
         <div className="ap-header">
           <div className="ap-title">Portfolio Assets</div>
@@ -733,7 +726,7 @@ const Assets = () => {
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 };
 

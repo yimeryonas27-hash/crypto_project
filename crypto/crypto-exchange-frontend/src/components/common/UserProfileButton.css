@@ -312,6 +312,22 @@ body.light-mode .dropdown-item.logout:hover {
   }
 }
 
+@media (max-width: 600px) {
+  .profile-dropdown {
+    position: fixed;
+    top: 52px;
+    left: 8px;
+    right: 8px;
+    width: calc(100vw - 16px);
+    max-width: calc(100vw - 16px);
+    border-radius: 12px;
+  }
+
+  .profile-dropdown::before {
+    display: none;
+  }
+}
+
 /* Animation for menu items */
 .dropdown-item {
   animation: fadeInItem 0.2s ease-out backwards;

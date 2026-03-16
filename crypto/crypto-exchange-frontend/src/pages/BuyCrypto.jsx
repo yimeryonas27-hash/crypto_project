@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import '../styles/components/buycrypto.css';
+import { useLanguage } from '../context/LanguageContext';
 
 function BuyCrypto() {
+  const { t } = useLanguage();
   const [paymentMethod, setPaymentMethod] = useState('card');
   const [selectedCrypto, setSelectedCrypto] = useState('BTC');
   const [amount, setAmount] = useState('');
@@ -62,8 +64,8 @@ function BuyCrypto() {
     <main className="main-content">
       <div className="buy-crypto-page">
         <div className="buy-header">
-          <h1>Buy Cryptocurrency</h1>
-          <p>Purchase crypto with multiple payment methods</p>
+          <h1>{t('buyCrypto')}</h1>
+          <p>{t('buyCryptoSubtitle')}</p>
         </div>
 
         <div className="buy-container">
@@ -76,7 +78,7 @@ function BuyCrypto() {
               <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/>
               </svg>
-              <span>Card</span>
+              <span>{t('card')}</span>
             </button>
 
             <button
@@ -96,7 +98,7 @@ function BuyCrypto() {
               <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/>
               </svg>
-              <span>Wire Transfer</span>
+              <span>{t('wireTransfer')}</span>
             </button>
 
             <button
@@ -106,7 +108,7 @@ function BuyCrypto() {
               <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
               </svg>
-              <span>P2P Trading</span>
+              <span>{t('p2pTrading')}</span>
             </button>
 
             <button
@@ -116,17 +118,17 @@ function BuyCrypto() {
               <svg width="24" height="24" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M20 6h-2.18c.11-.31.18-.65.18-1 0-1.66-1.34-3-3-3-1.05 0-1.96.54-2.5 1.35l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V8h5.08L7 10.83 8.62 12 11 8.76l1-1.36 1 1.36L15.38 12 17 10.83 14.92 8H20v6z"/>
               </svg>
-              <span>Gift Card</span>
+              <span>{t('giftCard')}</span>
             </button>
           </div>
 
           <div className="buy-content">
             {/* Amount Selection */}
             <div className="amount-section">
-              <h3>Select Amount</h3>
+              <h3>{t('selectAmount')}</h3>
               
               <div className="crypto-selector-buy">
-                <label>Cryptocurrency</label>
+                <label>{t('cryptocurrency')}</label>
                 <div className="crypto-buttons-buy">
                   {cryptoOptions.map(crypto => (
                     <button
@@ -143,7 +145,7 @@ function BuyCrypto() {
 
               <div className="amount-inputs">
                 <div className="input-group-buy">
-                  <label>You Pay</label>
+                  <label>{t('youPay')}</label>
                   <div className="input-wrapper-buy">
                     <input
                       type="number"
@@ -162,7 +164,7 @@ function BuyCrypto() {
                 <div className="swap-icon-buy">⇅</div>
 
                 <div className="input-group-buy">
-                  <label>You Receive</label>
+                  <label>{t('youReceive')}</label>
                   <div className="input-wrapper-buy">
                     <input
                       type="number"
@@ -251,7 +253,7 @@ function BuyCrypto() {
                 </div>
 
                 <button className="buy-submit-btn">
-                  Buy {selectedCrypto} Now
+                  {t('buy')} {selectedCrypto} {t('now')}
                 </button>
 
                 <div className="security-badges">
@@ -294,7 +296,7 @@ function BuyCrypto() {
                 </div>
 
                 <button className="buy-submit-btn paypal-btn">
-                  Continue with PayPal
+                  {t('continueWithPaypal')}
                 </button>
 
                 <div className="payment-features">
@@ -361,7 +363,7 @@ function BuyCrypto() {
                 </div>
 
                 <button className="buy-submit-btn">
-                  I've Sent the Wire Transfer
+                  {t('sentWireTransfer')}
                 </button>
               </div>
             )}
@@ -466,7 +468,7 @@ function BuyCrypto() {
                 </div>
 
                 <button className="buy-submit-btn">
-                  Redeem Gift Card
+                  {t('redeemGiftCard')}
                 </button>
 
                 <div className="giftcard-info">

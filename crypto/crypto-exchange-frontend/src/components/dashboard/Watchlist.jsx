@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useLanguage } from '../../context/LanguageContext';
 import '../../styles/components/watchlist-activity.css';
 
 const Watchlist = () => {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   
   // Load favorites from localStorage
   const [favorites, setFavorites] = useState(() => {
@@ -47,7 +49,7 @@ const Watchlist = () => {
   return (
     <div className="watchlist-card">
       <div className="watchlist-header">
-        <h3>⭐ My Watchlist</h3>
+        <h3>⭐ {t('myWatchlist')}</h3>
         <button 
           className="btn-add-watchlist" 
           onClick={() => setShowAddModal(true)}
@@ -62,9 +64,9 @@ const Watchlist = () => {
       {watchlistCoins.length === 0 ? (
         <div className="watchlist-empty">
           <div className="empty-icon">⭐</div>
-          <p>No coins in watchlist</p>
+          <p>{t('noCoinsWatchlist')}</p>
           <button className="btn-add-first" onClick={() => setShowAddModal(true)}>
-            Add Your First Coin
+            {t('addFirstCoin')}
           </button>
         </div>
       ) : (
@@ -105,7 +107,7 @@ const Watchlist = () => {
                     e.stopPropagation();
                     removeFavorite(coin.symbol);
                   }}
-                  title="Remove from watchlist"
+                  title={t('removeFromWatchlist')}
                 >
                   <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
@@ -122,12 +124,12 @@ const Watchlist = () => {
         <div className="modal-overlay" onClick={() => setShowAddModal(false)}>
           <div className="modal-content watchlist-modal" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h3>Add to Watchlist</h3>
+              <h3>{t('addToWatchlist')}</h3>
               <button className="modal-close" onClick={() => setShowAddModal(false)}>×</button>
             </div>
             <div className="modal-body">
               {availableCoins.length === 0 ? (
-                <p className="no-coins-message">All coins are already in your watchlist!</p>
+                <p className="no-coins-message">{t('allCoinsAdded')}</p>
               ) : (
                 <div className="available-coins-list">
                   {availableCoins.map(coin => (

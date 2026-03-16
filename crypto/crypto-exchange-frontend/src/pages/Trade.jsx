@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef } from "react";
 import "../styles/components/trade.css";
+import { useLanguage } from "../context/LanguageContext";
 
 function Trade() {
+  const { t } = useLanguage();
   const [amount, setAmount] = useState(0);
   const [selectedTime, setSelectedTime] = useState("30");
   const [price, setPrice] = useState("0.00");
@@ -139,7 +141,7 @@ function Trade() {
                 d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
               />
             </svg>
-            Indicators
+            {t('indicators')}
           </button>
         </div>
 
@@ -153,7 +155,7 @@ function Trade() {
       <div className="compact-trading">
         <div className="trade-inputs-row">
           <div className="trade-input-group">
-            <label>Select Timer</label>
+            <label>{t('selectTimer')}</label>
             <select className="compact-select">
               <option value="">Choose a time</option>
               <option value="1">1 minute</option>
@@ -164,7 +166,7 @@ function Trade() {
             </select>
           </div>
           <div className="trade-input-group">
-            <label>Enter Amount</label>
+            <label>{t('enterAmount')}</label>
             <div className="compact-amount">
               <button onClick={() => setAmount(Math.max(0, amount - 10))}>-</button>
               <input
@@ -179,12 +181,12 @@ function Trade() {
         </div>
         <div className="trade-buttons-row">
           <button className="compact-sell">
-            <span>SELL</span>
-            <small>BY MARKET</small>
+            <span>{t('sell')}</span>
+            <small>{t('byMarket')}</small>
           </button>
           <button className="compact-buy">
-            <span>BUY</span>
-            <small>BY MARKET</small>
+            <span>{t('buy')}</span>
+            <small>{t('byMarket')}</small>
           </button>
         </div>
       </div>

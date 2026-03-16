@@ -1,9 +1,9 @@
 .trade-page {
   background: #0f0f1e;
-  height: calc(140vh - 130px);
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow-y: auto;
 }
 
 /* Chart Section - Takes Most Space */
@@ -11,7 +11,6 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
   min-height: 0;
 }
 
@@ -373,7 +372,7 @@
 
 /* Chart with Full Height */
 .chart-full {
-  flex: 1;
+  height: 100vh;
   position: relative;
   overflow: hidden;
   background: #0f0f1e;
@@ -662,4 +661,104 @@
 
 .compact-buy:hover::before {
   opacity: 1;
+}
+
+
+/* ══════════════════════════════════════════════
+   TRADE PAGE RESPONSIVE
+   ══════════════════════════════════════════════ */
+
+@media (max-width: 1280px) {
+  .compact-ticker {
+    gap: 10px;
+    padding: 6px 12px;
+  }
+  .ticker-price {
+    font-size: 15px;
+  }
+  .ticker-high, .ticker-low, .ticker-vol-label, .ticker-vol-value {
+    display: none;
+  }
+}
+
+@media (max-width: 1024px) {
+  .trade-inputs-row {
+    flex-wrap: wrap;
+  }
+  .trade-input-group {
+    min-width: calc(50% - 6px);
+  }
+}
+
+@media (max-width: 768px) {
+  .compact-ticker {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .ticker-center {
+    gap: 8px;
+  }
+  .ticker-right {
+    display: none;
+  }
+  .compact-timeframe {
+    padding: 4px 8px;
+  }
+  .timeframe-left {
+    gap: 2px;
+  }
+  .tf-btn {
+    padding: 3px 7px;
+    font-size: 9px;
+  }
+  .trade-inputs-row {
+    flex-direction: column;
+  }
+  .trade-input-group {
+    min-width: 100%;
+  }
+  .compact-sell, .compact-buy {
+    padding: 10px;
+  }
+  .compact-sell span, .compact-buy span {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 480px) {
+  .compact-ticker {
+    padding: 5px 8px;
+  }
+  .ticker-symbol {
+    font-size: 11px;
+  }
+  .ticker-price {
+    font-size: 13px;
+  }
+  .ticker-percent {
+    font-size: 10px;
+    padding: 2px 5px;
+  }
+}
+
+/* ── MOBILE ≤600px ── */
+@media (max-width: 600px) {
+  .trade-page { overflow-x: hidden; }
+  .trade-layout { grid-template-columns: 1fr !important; height: auto !important; overflow: visible !important; }
+  .trade-left, .trade-right { overflow: visible !important; }
+  .pair-selector { flex-direction: column; gap: 8px; padding: 10px; }
+  .pair-stats { flex-wrap: wrap; gap: 8px; }
+  .pair-stat-value { font-size: 11px; }
+  .trade-chart-section { min-height: 240px; padding: 10px; }
+  .trade-chart-area { height: 200px; }
+  .trade-price { font-size: 22px; }
+  .trade-timeframes { gap: 4px; }
+  .trade-tf-btn { padding: 4px 8px; font-size: 10px; }
+  .trade-orderbook-section { padding: 10px; }
+  .trade-panel-section { padding: 12px; }
+  .percentage-buttons { grid-template-columns: repeat(2, 1fr) !important; }
+  .compact-ticker-row { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+  .compact-ticker-row::-webkit-scrollbar { display: none; }
+  .trade-inputs-row { flex-direction: column; }
+  .trade-input-group { min-width: 100% !important; }
 }

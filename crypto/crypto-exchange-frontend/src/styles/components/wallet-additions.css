@@ -811,3 +811,150 @@
   flex-direction: column;
   height: calc(100vh - 180px);
 }
+
+
+/* ══════════════════════════════════════════════
+   WALLET ADDITIONS — LAPTOP / SMALL DESKTOP RESPONSIVE
+   ══════════════════════════════════════════════ */
+
+@media (max-width: 1280px) {
+  .payment-methods-grid-withdraw {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .crypto-grid-withdraw {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .history-row-withdraw,
+  .history-header-withdraw {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    padding: 14px 18px;
+  }
+
+  .history-row-withdraw {
+    min-height: 56px;
+  }
+
+  .quick-amount-buttons-withdraw {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .withdrawal-history-section-main {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .payment-methods-grid-withdraw {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .crypto-grid-withdraw {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .history-row-withdraw,
+  .history-header-withdraw {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .history-row-withdraw {
+    min-height: 50px;
+  }
+
+  .quick-amount-buttons-withdraw {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .withdraw-tabs-container {
+    gap: 8px;
+  }
+
+  .withdraw-tab-btn {
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+
+  .amount-input-withdraw,
+  .amount-input-crypto-withdraw {
+    font-size: 15px;
+    padding: 12px 70px 12px 36px;
+  }
+
+  .withdrawal-history-section-main {
+    padding: 16px;
+    min-height: 400px;
+  }
+}
+
+@media (max-width: 600px) {
+  .withdraw-page-container,
+  .swap-section,
+  .transfer-section {
+    max-width: 100% !important;
+    width: 100%;
+  }
+
+  .payment-methods-grid-withdraw {
+    grid-template-columns: 1fr !important;
+    gap: 8px;
+  }
+
+  .crypto-grid-withdraw {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px;
+  }
+
+  .quick-amount-buttons-withdraw {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px;
+  }
+
+  .history-row-withdraw,
+  .history-header-withdraw {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 6px;
+    padding: 10px 12px;
+  }
+
+  .history-row-withdraw > *:nth-child(n+3),
+  .history-header-withdraw > *:nth-child(n+3) {
+    display: none;
+  }
+
+  .withdrawal-history-section-main {
+    padding: 12px;
+    min-height: auto;
+  }
+
+  .withdraw-tabs-container {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+    gap: 6px;
+  }
+  .withdraw-tabs-container::-webkit-scrollbar { display: none; }
+
+  .withdraw-tab-btn {
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 8px 14px;
+    font-size: 12px;
+  }
+
+  .amount-input-withdraw,
+  .amount-input-crypto-withdraw {
+    font-size: 14px;
+    padding: 12px 70px 12px 32px;
+  }
+}

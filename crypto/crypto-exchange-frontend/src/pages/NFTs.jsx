@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { formatPrice } from '../utils/formatters';
 import { useNotifications } from '../context/NotificationContext';
+import { useLanguage } from '../context/LanguageContext';
 import '../styles/components/nfts.css';
 
 const NFTs = () => {
   const { addNotification } = useNotifications();
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState('mynfts');
   const [viewMode, setViewMode] = useState('grid');
   const [filterCategory, setFilterCategory] = useState('all');
@@ -234,24 +236,24 @@ const NFTs = () => {
       {/* Header */}
       <div className="nfts-header">
         <div>
-          <h1 className="page-title">NFT Marketplace</h1>
+          <h1 className="page-title">{t('nftMarketplace')}</h1>
           <p className="page-subtitle">Discover, collect, and trade digital assets</p>
         </div>
         <div className="header-stats">
           <div className="stat-card">
-            <span className="stat-label">Wallet Balance</span>
+            <span className="stat-label">{t('walletBalance')}</span>
             <span className="stat-value">{formatPrice(walletBalance)} ETH</span>
             <span className="stat-usd">${formatPrice(walletBalance * ethToUsd)}</span>
           </div>
           {activeTab === 'mynfts' && (
             <>
               <div className="stat-card">
-                <span className="stat-label">Total Value</span>
+                <span className="stat-label">{t('totalValue')}</span>
                 <span className="stat-value">{formatPrice(totalValue)} ETH</span>
                 <span className="stat-usd">${formatPrice(totalValue * ethToUsd)}</span>
               </div>
               <div className="stat-card">
-                <span className="stat-label">Total Profit</span>
+                <span className="stat-label">{t('totalProfit')}</span>
                 <span className={`stat-value ${totalProfit >= 0 ? 'positive' : 'negative'}`}>
                   {totalProfit >= 0 ? '+' : ''}{formatPrice(totalProfit)} ETH ({profitPercentage}%)
                 </span>
@@ -260,7 +262,7 @@ const NFTs = () => {
                 </span>
               </div>
               <div className="stat-card">
-                <span className="stat-label">NFTs Owned</span>
+                <span className="stat-label">{t('nftsOwned')}</span>
                 <span className="stat-value">{myNFTs.length}</span>
               </div>
             </>
@@ -275,19 +277,19 @@ const NFTs = () => {
             className={`nfts-tab ${activeTab === 'mynfts' ? 'active' : ''}`}
             onClick={() => setActiveTab('mynfts')}
           >
-            My NFTs ({myNFTs.length})
+            {t('myNfts')} ({myNFTs.length})
           </button>
           <button 
             className={`nfts-tab ${activeTab === 'trending' ? 'active' : ''}`}
             onClick={() => setActiveTab('trending')}
           >
-            Trending
+            {t('trending')}
           </button>
           <button 
             className={`nfts-tab ${activeTab === 'collections' ? 'active' : ''}`}
             onClick={() => setActiveTab('collections')}
           >
-            Collections
+            {t('collections')}
           </button>
         </div>
 
@@ -300,7 +302,7 @@ const NFTs = () => {
             <line x1="4" y1="12" x2="20" y2="12"/>
             <line x1="4" y1="18" x2="20" y2="18"/>
           </svg>
-          Filters
+          {t('filters')}
         </button>
       </div>
 
@@ -310,7 +312,7 @@ const NFTs = () => {
           <input
             type="text"
             className="search-input"
-            placeholder="Search NFTs..."
+            placeholder={t('search') + ' NFTs...'}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -320,7 +322,7 @@ const NFTs = () => {
             value={filterCategory}
             onChange={(e) => setFilterCategory(e.target.value)}
           >
-            <option value="all">All Categories</option>
+            <option value="all">{t('allCategories')}</option>
             <option value="Art">Art</option>
             <option value="Gaming">Gaming</option>
             <option value="Virtual Land">Virtual Land</option>
@@ -331,7 +333,7 @@ const NFTs = () => {
             value={rarityFilter}
             onChange={(e) => setRarityFilter(e.target.value)}
           >
-            <option value="all">All Rarities</option>
+            <option value="all">{t('allRarities')}</option>
             <option value="Legendary">Legendary</option>
             <option value="Epic">Epic</option>
             <option value="Rare">Rare</option>
@@ -343,7 +345,7 @@ const NFTs = () => {
             value={blockchainFilter}
             onChange={(e) => setBlockchainFilter(e.target.value)}
           >
-            <option value="all">All Blockchains</option>
+            <option value="all">{t('allBlockchains')}</option>
             <option value="Ethereum">Ethereum</option>
             <option value="Solana">Solana</option>
             <option value="Polygon">Polygon</option>
@@ -355,15 +357,15 @@ const NFTs = () => {
             onChange={(e) => setSortBy(e.target.value)}
           >
             <option value="recent">Recent</option>
-            <option value="price-low">Price: Low to High</option>
-            <option value="price-high">Price: High to Low</option>
+            <option value="price-low">{t('price')}: Low to High</option>
+            <option value="price-high">{t('price')}: High to Low</option>
             <option value="rarity">Rarity</option>
           </select>
         </div>
 
         <div className="price-slider-container">
           <label className="slider-label">
-            Price Range: {priceRange[0]} ETH - {priceRange[1]} ETH
+            {t('priceRange')}: {priceRange[0]} ETH - {priceRange[1]} ETH
           </label>
           <div className="slider-inputs">
             <input
@@ -400,7 +402,7 @@ const NFTs = () => {
                 className="view-collection-btn"
                 onClick={() => handleViewCollection('Bored Ape Yacht Club')}
               >
-                View Collection
+                {t('viewCollection')}
               </button>
             </div>
           </div>
@@ -413,7 +415,7 @@ const NFTs = () => {
                 className="view-collection-btn"
                 onClick={() => handleViewCollection('CryptoPunks')}
               >
-                View Collection
+                {t('viewCollection')}
               </button>
             </div>
           </div>
@@ -426,7 +428,7 @@ const NFTs = () => {
                 className="view-collection-btn"
                 onClick={() => handleViewCollection('Azuki')}
               >
-                View Collection
+                {t('viewCollection')}
               </button>
             </div>
           </div>
@@ -453,7 +455,7 @@ const NFTs = () => {
         <div className="modal-overlay" onClick={() => setShowBuyModal(false)}>
           <div className="nft-modal" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h2>Buy NFT</h2>
+              <h2>{t('buy')} NFT</h2>
               <button className="modal-close" onClick={() => setShowBuyModal(false)}>×</button>
             </div>
             <div className="modal-body">
@@ -483,7 +485,7 @@ const NFTs = () => {
                 onClick={confirmBuy}
                 disabled={walletBalance < selectedNFT.price}
               >
-                {walletBalance < selectedNFT.price ? 'Insufficient Balance' : 'Confirm Purchase'}
+                {walletBalance < selectedNFT.price ? t('insufficientBalance') : t('confirmPurchase')}
               </button>
             </div>
           </div>
@@ -495,7 +497,7 @@ const NFTs = () => {
         <div className="modal-overlay" onClick={() => setShowSellModal(false)}>
           <div className="nft-modal" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h2>List NFT for Sale</h2>
+              <h2>{t('listForSale')}</h2>
               <button className="modal-close" onClick={() => setShowSellModal(false)}>×</button>
             </div>
             <div className="modal-body">
@@ -522,7 +524,7 @@ const NFTs = () => {
                 </div>
               </div>
               <button className="modal-btn primary" onClick={confirmSell}>
-                List for Sale
+                {t('listForSale')}
               </button>
             </div>
           </div>
@@ -534,7 +536,7 @@ const NFTs = () => {
         <div className="modal-overlay" onClick={() => setShowTransferModal(false)}>
           <div className="nft-modal" onClick={(e) => e.stopPropagation()}>
             <div className="modal-header">
-              <h2>Transfer NFT</h2>
+              <h2>{t('transfer')} NFT</h2>
               <button className="modal-close" onClick={() => setShowTransferModal(false)}>×</button>
             </div>
             <div className="modal-body">
@@ -553,7 +555,7 @@ const NFTs = () => {
                 ⚠️ Please verify the address carefully. Transfers cannot be reversed.
               </div>
               <button className="modal-btn primary" onClick={confirmTransfer}>
-                Confirm Transfer
+                {t('confirm')} {t('transfer')}
               </button>
             </div>
           </div>
@@ -565,6 +567,7 @@ const NFTs = () => {
 
 // NFT Card Component
 const NFTCard = ({ nft, activeTab, ethToUsd, onBuy, onSell, onTransfer, onViewDetails }) => {
+  const { t } = useLanguage();
   const getBlockchainIcon = (blockchain) => {
     const icons = {
       'Ethereum': '⟠',
@@ -589,7 +592,7 @@ const NFTCard = ({ nft, activeTab, ethToUsd, onBuy, onSell, onTransfer, onViewDe
         <h3 className="nft-name">{nft.name}</h3>
         <p className="nft-collection">{nft.collection}</p>
         <div className="nft-price-section">
-          <span className="nft-price-label">Price</span>
+          <span className="nft-price-label">{t('price')}</span>
           <div className="nft-price-group">
             <span className="nft-price">{formatPrice(nft.price)} ETH</span>
             <span className="nft-price-usd">${formatPrice(nft.price * ethToUsd)}</span>
@@ -597,13 +600,13 @@ const NFTCard = ({ nft, activeTab, ethToUsd, onBuy, onSell, onTransfer, onViewDe
         </div>
         {activeTab === 'mynfts' && (
           <div className="nft-actions" onClick={(e) => e.stopPropagation()}>
-            <button className="nft-btn sell" onClick={onSell}>Sell</button>
-            <button className="nft-btn transfer" onClick={onTransfer}>Transfer</button>
+            <button className="nft-btn sell" onClick={onSell}>{t('sell')}</button>
+            <button className="nft-btn transfer" onClick={onTransfer}>{t('transfer')}</button>
           </div>
         )}
         {activeTab === 'trending' && (
           <button className="nft-btn buy" onClick={(e) => { e.stopPropagation(); onBuy(); }}>
-            Buy Now
+            {t('buyNow')}
           </button>
         )}
       </div>

@@ -33,11 +33,15 @@
   font-family: 'Barlow', sans-serif;
   padding: 12px 16px;
   overflow-y: auto;
+  overflow-x: hidden;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .history-container {
-  max-width: 1600px;
-  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -169,7 +173,7 @@
 /* KPI Row - ENHANCED WITH GLASSMORPHISM */
 .kpi-row {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
   animation: slideUp 0.5s ease 0.06s backwards;
 }
@@ -284,20 +288,23 @@
 /* Main Grid */
 .main-grid {
   display: grid;
-  grid-template-columns: 1fr 280px;
+  grid-template-columns: 1fr minmax(0, 260px);
   gap: 10px;
+  min-width: 0;
 }
 
 .left-col {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  min-width: 0;
 }
 
 .right-col {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
 }
 
 /* P&L Panel - ENHANCED WITH GLASSMORPHISM */
@@ -625,6 +632,8 @@
   text-transform: uppercase;
   border-bottom: 1px solid var(--border);
   background: rgba(9, 12, 20, 0.5);
+  min-width: max-content;
+  width: 100%;
 }
 
 .tbl-h {
@@ -647,6 +656,13 @@
 .tbl-body {
   max-height: 280px;
   overflow-y: auto;
+  overflow-x: auto;
+}
+
+/* Table scroll wrapper — keeps head + body in sync */
+.tbl-scroll {
+  overflow-x: auto;
+  width: 100%;
 }
 
 /* Table Columns */
@@ -672,6 +688,8 @@
   transition: background 0.15s;
   animation: rowIn 0.4s ease backwards;
   position: relative;
+  min-width: max-content;
+  width: 100%;
 }
 
 @keyframes rowIn {
@@ -1629,4 +1647,103 @@
   .pair-perf-bar-wrap {
     display: none;
   }
+}
+
+
+/* ══════════════════════════════════════════════
+   HISTORY PAGE RESPONSIVE
+   ══════════════════════════════════════════════ */
+
+@media (max-width: 1280px) {
+  .main-grid {
+    grid-template-columns: 1fr minmax(0, 220px);
+  }
+  .kpi-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1024px) {
+  .main-grid {
+    grid-template-columns: 1fr;
+  }
+  .right-col {
+    display: none;
+  }
+  .kpi-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .trade-cols {
+    grid-template-columns: 90px 80px 70px 90px 100px 90px 70px 90px 60px;
+  }
+}
+
+@media (max-width: 768px) {
+  .kpi-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .page-header {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .ph-right {
+    flex-wrap: wrap;
+  }
+  .tbl-toolbar {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tbl-search input {
+    width: 120px;
+  }
+  .tbl-right {
+    margin-left: 0;
+  }
+  .trade-cols, .order-cols, .transfer-cols {
+    grid-template-columns: 80px 70px 80px 80px 70px;
+  }
+  .streak-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .risk-metrics-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .kpi-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .kpi-val {
+    font-size: 14px;
+  }
+  .section-tabs {
+    overflow-x: auto;
+  }
+  .stab {
+    padding: 8px 12px;
+    font-size: 9px;
+  }
+  .streak-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── MOBILE ≤600px ── */
+@media (max-width: 600px) {
+  .history-container { overflow-x: hidden; padding: 8px; }
+  .kpi-row { grid-template-columns: 1fr 1fr !important; gap: 8px; }
+  .kpi-val { font-size: 14px !important; }
+  .section-tabs { overflow-x: auto; flex-wrap: nowrap !important; scrollbar-width: none; }
+  .section-tabs::-webkit-scrollbar { display: none; }
+  .stab { white-space: nowrap; flex-shrink: 0; padding: 8px 10px; font-size: 10px; }
+  .tbl-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+  .trade-cols, .order-cols, .transfer-cols {
+    grid-template-columns: 80px 70px 70px 60px !important;
+    min-width: 280px;
+  }
+  .streak-grid { grid-template-columns: 1fr 1fr !important; }
+  .risk-metrics-grid { grid-template-columns: 1fr 1fr !important; }
+  .history-right-col { display: none !important; }
+  .history-main-col { width: 100% !important; }
 }

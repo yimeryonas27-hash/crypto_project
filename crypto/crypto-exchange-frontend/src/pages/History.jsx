@@ -445,6 +445,7 @@ const History = () => {
 
               {currentSection === 'trades' && (
                 <>
+                  <div className="tbl-scroll">
                   <div className="tbl-head trade-cols">
                     <div className="tbl-h">Date/ID</div>
                     <div className="tbl-h">Pair</div>
@@ -481,11 +482,13 @@ const History = () => {
                       </div>
                     ))}
                   </div>
+                  </div>
                 </>
               )}
 
               {currentSection === 'orders' && (
                 <>
+                  <div className="tbl-scroll">
                   <div className="tbl-head order-cols">
                     <div className="tbl-h">Date/ID</div>
                     <div className="tbl-h">Pair</div>
@@ -523,11 +526,13 @@ const History = () => {
                       </div>
                     ))}
                   </div>
+                  </div>
                 </>
               )}
 
               {currentSection === 'transfers' && (
                 <>
+                  <div className="tbl-scroll">
                   <div className="tbl-head transfer-cols">
                     <div className="tbl-h">Date/ID</div>
                     <div className="tbl-h">Type</div>
@@ -556,6 +561,7 @@ const History = () => {
                         <div><span className={`badge ${t.status}`}>{t.status.toUpperCase()}</span></div>
                       </div>
                     ))}
+                  </div>
                   </div>
                 </>
               )}

@@ -1,13 +1,14 @@
-import React from 'react';
 import { DepositForm } from '../components/deposit/DepositForm';
 import '../styles/components/deposit.css';
+import { useLanguage } from '../context/LanguageContext';
 
 const Deposit = () => {
+  const { t } = useLanguage();
   return (
     <main className="main-content">
       <div className="deposit-header">
-        <h1 className="page-title">Deposit</h1>
-        <p className="page-subtitle">Select the method you want to use to deposit funds to your account.</p>
+        <h1 className="page-title">{t('deposit')}</h1>
+        <p className="page-subtitle">{t('depositSubtitle')}</p>
       </div>
 
       <DepositForm />

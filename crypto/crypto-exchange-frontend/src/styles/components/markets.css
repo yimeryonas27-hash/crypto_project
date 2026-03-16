@@ -1,4 +1,4 @@
-﻿/* ===== MARKETS PAGE ===== */
+/* ===== MARKETS PAGE ===== */
 .mkts-page {
   width: 100%;
   min-height: calc(100vh - 60px);
@@ -181,3 +181,20 @@
 @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:1100px){.market-grid{grid-template-columns:1fr;}}
 @media(max-width:768px){.mkts-page{padding:10px;}.t-head,.t-row{grid-template-columns:30px 1fr 88px 76px 34px;}}
+
+/* -- MOBILE max-width 600px -- */
+@media(max-width:600px){
+  .mkts-page { padding: 8px; overflow-x: hidden; }
+  .market-grid { grid-template-columns: 1fr !important; }
+  .right-col { display: none !important; }
+  .mkts-hero { flex-direction: column; gap: 8px; padding: 10px; }
+  .hero-search { min-width: 0 !important; width: 100%; }
+  .mkts-tabs { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+  .mkts-tabs::-webkit-scrollbar { display: none; }
+  .mkts-tab { white-space: nowrap; flex-shrink: 0; font-size: 10px; padding: 6px 10px; }
+  .t-head, .t-row { grid-template-columns: 24px 1fr 80px 60px !important; gap: 4px; padding: 8px 10px; }
+  .t-head > *:nth-child(n+5), .t-row > *:nth-child(n+5) { display: none; }
+  .t-orb { width: 26px; height: 26px; font-size: 11px; }
+  .paginator { flex-direction: column; gap: 6px; align-items: center; }
+  .hm-grid { grid-template-columns: repeat(3, 1fr) !important; }
+}

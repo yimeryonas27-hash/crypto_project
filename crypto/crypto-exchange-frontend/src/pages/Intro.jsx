@@ -1,10 +1,12 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useLanguage } from "../context/LanguageContext";
 import "../styles/components/intro.css";
 
 function Intro() {
   const [scrolled, setScrolled] = useState(false);
   const navigate = useNavigate();
+  const { t, language, changeLanguage } = useLanguage();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -62,8 +64,19 @@ function Intro() {
             <a href="#contact">Contact</a>
           </nav>
           <div className="header-actions">
-            <button className="btn-secondary" onClick={() => navigate('/login')}>Login</button>
-            <button className="btn-primary" onClick={() => navigate('/signup')}>Get Started</button>
+            <select
+              value={language}
+              onChange={(e) => changeLanguage(e.target.value)}
+              className="intro-lang-select"
+            >
+              <option value="en">🇬🇧 EN</option>
+              <option value="es">🇪🇸 ES</option>
+              <option value="fr">🇫🇷 FR</option>
+              <option value="de">🇩🇪 DE</option>
+              <option value="ar">🇸🇦 AR</option>
+            </select>
+            <button className="btn-secondary" onClick={() => navigate('/login')}>{t('signIn')}</button>
+            <button className="btn-primary" onClick={() => navigate('/signup')}>{t('signUp')}</button>
           </div>
         </div>
       </header>
@@ -85,7 +98,7 @@ function Intro() {
               Buy, sell, and trade cryptocurrencies and forex pairs on a professional and secure platform.
             </p>
             <div className="hero-buttons">
-              <button className="btn-hero-primary" onClick={() => navigate('/signup')}>Get Started</button>
+              <button className="btn-hero-primary" onClick={() => navigate('/signup')}>{t('signUp')}</button>
               <button className="btn-hero-secondary" onClick={() => window.location.href = '#features'}>Explore Features</button>
             </div>
           </div>
@@ -387,7 +400,7 @@ function Intro() {
           <h2 className="cta-headline">Start Trading Today</h2>
           <p className="cta-subheadline">Join thousands of traders worldwide</p>
           <div className="cta-buttons">
-            <button className="btn-cta-primary" onClick={() => navigate('/signup')}>Get Started</button>
+            <button className="btn-cta-primary" onClick={() => navigate('/signup')}>{t('signUp')}</button>
             <button className="btn-cta-secondary" onClick={() => window.location.href = '#features'}>Explore Features</button>
           </div>
         </div>

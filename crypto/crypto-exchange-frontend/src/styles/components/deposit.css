@@ -1033,3 +1033,58 @@
   scrollbar-width: thin;
   scrollbar-color: var(--brand-primary) var(--bg-panel);
 }
+
+/* ── RESPONSIVE 1280px ── */
+@media (max-width: 1280px) {
+  .payment-methods-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .crypto-deposit-info {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .deposit-container-new {
+    max-width: 100%;
+  }
+}
+
+/* ── RESPONSIVE 1024px ── */
+@media (max-width: 1024px) {
+  .payment-methods-grid { grid-template-columns: repeat(2, 1fr); }
+  .fiat-payment-methods { grid-template-columns: 1fr; }
+  .deposit-address-section { grid-template-columns: 1fr; }
+  .crypto-deposit-info { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ── RESPONSIVE 768px ── */
+@media (max-width: 768px) {
+  .deposit-method-tabs { flex-direction: column; }
+  .payment-methods-grid { grid-template-columns: 1fr; }
+  .network-buttons { display: grid; grid-template-columns: repeat(2, 1fr); }
+  .history-header { display: none; }
+  .history-row { grid-template-columns: 1fr; gap: 0.5rem; }
+  .quick-amounts { grid-template-columns: repeat(2, 1fr); }
+  .crypto-deposit-info { grid-template-columns: 1fr; }
+  .page-title { font-size: 1.5rem; }
+}
+
+/* ── RESPONSIVE 480px ── */
+@media (max-width: 480px) {
+  .deposit-container-new { padding: 0 0.75rem; }
+  .deposit-address-section { padding: 1rem; gap: 1rem; }
+  .network-buttons { grid-template-columns: 1fr; }
+  .payment-method-card { min-height: auto; padding: 1.25rem 1rem; }
+  .payment-icon { font-size: 2.5rem; }
+  .quick-amounts { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ── MOBILE ≤600px ── */
+@media (max-width: 600px) {
+  .deposit-container-new { padding: 0 8px; overflow-x: hidden; }
+  .deposit-method-tabs { flex-direction: column; gap: 4px; }
+  .payment-methods-grid { grid-template-columns: 1fr !important; }
+  .network-buttons { grid-template-columns: repeat(2, 1fr) !important; }
+  .quick-amounts { grid-template-columns: repeat(2, 1fr) !important; }
+  .crypto-deposit-info { grid-template-columns: 1fr !important; }
+  .deposit-address-section { padding: 12px; }
+  .payment-method-card { padding: 12px; }
+}

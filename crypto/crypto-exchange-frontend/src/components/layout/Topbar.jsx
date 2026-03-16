@@ -5,24 +5,22 @@ import NotificationCenter from '../common/NotificationCenter';
 import ThemeToggle from '../common/ThemeToggle';
 import LanguageSelector from '../common/LanguageSelector';
 import UserProfileButton from '../common/UserProfileButton';
+import { useLanguage } from '../../context/LanguageContext';
 
 const Topbar = () => {
   const navigate = useNavigate();
+  const { t } = useLanguage();
 
   return (
     <header className="topbar">
-      <div className="logo">
-        NEX<span>US</span>
-      </div>
-      
       <TickerScroll />
       
       <div className="topbar-actions">
         <NotificationCenter />
         <ThemeToggle />
         <LanguageSelector />
-        <button className="btn-ghost" onClick={() => navigate('/deposit')}>Deposit</button>
-        <button className="btn-primary" onClick={() => navigate('/trade')}>Trade Now</button>
+        <button className="btn-ghost" onClick={() => navigate('/deposit')}>{t('deposit')}</button>
+        <button className="btn-primary" onClick={() => navigate('/trade')}>{t('tradeNow')}</button>
         <UserProfileButton />
       </div>
     </header>

@@ -268,3 +268,15 @@
     border-radius: 0;
   }
 }
+
+@media (max-width: 600px) {
+  .notification-panel {
+    position: fixed;
+    top: 52px;
+    left: 0;
+    right: 0;
+    width: 100vw;
+    max-width: 100vw;
+    border-radius: 0 0 12px 12px;
+  }
+}

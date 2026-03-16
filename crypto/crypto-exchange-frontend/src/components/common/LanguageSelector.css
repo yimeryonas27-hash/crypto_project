@@ -33,3 +33,9 @@
   color: #ffffff;
   padding: 10px;
 }
+
+@media (max-width: 600px) {
+  .language-selector {
+    display: none;
+  }
+}

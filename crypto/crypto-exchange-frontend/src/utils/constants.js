@@ -27,8 +27,6 @@ export const NAV_ITEMS = {
   portfolio: [
     { id: 'wallet', label: 'Wallet', icon: 'wallet' },
     { id: 'assets', label: 'Assets', icon: 'box' },
-    { id: 'analytics', label: 'Analytics', icon: 'bar-chart' },
-    { id: 'reports', label: 'Reports', icon: 'file', badge: '3' },
   ],
   defi: [
     { id: 'staking', label: 'Staking', icon: 'layers' },

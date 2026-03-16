@@ -13,8 +13,6 @@ import Markets from './pages/Markets';
 import Trade from './pages/Trade';
 import History from './pages/History';
 import Assets from './pages/Assets';
-import Analytics from './pages/Analytics';
-import Reports from './pages/Reports';
 import Staking from './pages/Staking';
 import NFTs from './pages/NFTs';
 import Deposit from './pages/Deposit';
@@ -23,6 +21,7 @@ import BuyCrypto from './pages/BuyCrypto';
 import Intro from './pages/Intro';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
+import ForgotPassword from './pages/ForgotPassword';
 import Settings from './pages/Settings';
 import Withdraw from './pages/Withdraw';
 import './App.css';
@@ -31,17 +30,18 @@ import './styles/light-theme-overrides.css';
 import './styles/components/sidebar-collapsible.css';
 
 // Pages that manage their own full-width layout — hide the RightPanel on these
-const FULL_WIDTH_ROUTES = ['/markets', '/trade', '/settings', '/wallet', '/history', '/assets', '/analytics', '/reports', '/staking', '/nfts', '/deposit', '/withdraw', '/buy'];
+const FULL_WIDTH_ROUTES = ['/', '/markets', '/trade', '/settings', '/wallet', '/history', '/assets', '/staking', '/nfts', '/deposit', '/withdraw', '/buy'];
 
 function LayoutWrapper() {
   const location = useLocation();
-  const hideRightPanel = FULL_WIDTH_ROUTES.some(r => location.pathname === r || location.pathname.startsWith(r + '/'));
+  const showRightPanel = false;
+  const hideRightPanel = true;
 
   return (
     <div className="layout">
       <Topbar />
       <Sidebar />
-      <div style={{ gridColumn: hideRightPanel ? '1 / -1' : '1', gridRow: 2, minWidth: 0, overflowY: 'auto', height: 'calc(100vh - 60px)', display: 'flex', flexDirection: 'column' }}>
+      <div className="main-content" style={{ gridColumn: hideRightPanel ? '1 / -1' : '1', gridRow: 2, minWidth: 0, overflowY: 'auto', height: 'calc(100vh - clamp(48px, 4.2vw, 60px))', display: 'flex', flexDirection: 'column' }}>
         <Routes>
           <Route path="/" element={<Dashboard />} />
           <Route path="/markets" element={<Markets />} />
@@ -49,8 +49,6 @@ function LayoutWrapper() {
           <Route path="/history" element={<History />} />
           <Route path="/wallet" element={<Wallet />} />
           <Route path="/assets" element={<Assets />} />
-          <Route path="/analytics" element={<Analytics />} />
-          <Route path="/reports" element={<Reports />} />
           <Route path="/staking" element={<Staking />} />
           <Route path="/nfts" element={<NFTs />} />
           <Route path="/deposit" element={<Deposit />} />
@@ -72,6 +70,7 @@ function AppContent() {
       <Route path="/intro" element={<Intro />} />
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/*" element={<LayoutWrapper />} />
     </Routes>
   );
